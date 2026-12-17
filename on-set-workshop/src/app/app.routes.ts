@@ -1,0 +1,28 @@
+import { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    title: 'ON SET · Workshop presencial de fotografía',
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: 'terminos',
+    title: 'Términos y condiciones · ON SET',
+    data: { page: 'terms' },
+    loadComponent: () => import('./features/legal/legal').then((m) => m.Legal),
+  },
+  {
+    path: 'privacidad',
+    title: 'Política de privacidad · ON SET',
+    data: { page: 'privacy' },
+    loadComponent: () => import('./features/legal/legal').then((m) => m.Legal),
+  },
+  {
+    path: 'arrepentimiento',
+    title: 'Botón de arrepentimiento · ON SET',
+    data: { page: 'withdrawal' },
+    loadComponent: () => import('./features/legal/legal').then((m) => m.Legal),
+  },
+  { path: '**', redirectTo: '' },
+];

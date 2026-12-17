@@ -1,0 +1,100 @@
+import { SectionToggle, WorkshopConfig } from '../domain/models';
+
+/**
+ * Única fuente de verdad del contenido variable: fechas, precios, cupos y pagos.
+ * Para cambiar la preventa o el cupo se edita acá, sin tocar componentes.
+ */
+export const WORKSHOP: WorkshopConfig = {
+  brand: { name: 'ON SET', signature: 'by Antonella Garcez' },
+  hero: {
+    badge: 'Marzo 2027 · Cupos limitados',
+    kicker: 'Workshop presencial de fotografía',
+    titleLead: 'Creá fotos',
+    titleAccent: 'que vendan.',
+    subtitle: 'Aprendé a trabajar con marcas y potenciá tu porfolio.',
+  },
+  city: 'CABA',
+  totalSeats: 12,
+  salesOpensAt: '2026-12-21T00:00:00-03:00',
+  tiers: [
+    { id: 'presale', label: 'Preventa', price: 250000, seats: 5, endsAt: '2026-12-27T23:59:59-03:00' },
+    { id: 'regular', label: 'Precio regular', price: 350000, seats: 7 },
+  ],
+  days: [
+    {
+      number: '01',
+      date: 'Viernes 12 de marzo',
+      title: 'Zoom introductorio',
+      mode: 'Virtual',
+      bullets: [
+        'Presentación y dudas técnicas',
+        'Introducción a la luz natural',
+        'Referencias, logística y materiales necesarios',
+      ],
+    },
+    {
+      number: '02',
+      date: 'Sábado 13 de marzo',
+      title: 'Producción en exteriores',
+      mode: 'Presencial',
+      bullets: [
+        'Producción de moda con luz natural',
+        'Condiciones climáticas y modificadores',
+        'Dirección de modelos',
+        'Práctica supervisada',
+      ],
+    },
+    {
+      number: '03',
+      date: 'Domingo 14 de marzo',
+      title: 'Producción en estudio',
+      mode: 'Presencial',
+      bullets: [
+        'Planificación de campañas, casting, estilismo y maquillaje',
+        'Iluminación con flashes y modificadores',
+        'Práctica con modelo, edición en vivo y exportación',
+        'Marketing, redes, venta y trabajo independiente',
+        'Almuerzo previsto',
+      ],
+    },
+  ],
+  topics: [
+    'Concepto y moodboard',
+    'Marketing para fotógrafos y captación de clientes',
+    'Recursos para una producción fotográfica',
+    'Elección de modificadores de luz',
+    'Dirección, calidad, intensidad y temperatura de la luz',
+    'Rebotes, difusores y esquemas de estudio',
+    'Dirección de modelos',
+    'Edición en Lightroom: ajustes, color y exportación',
+    'Presentación del trabajo fotográfico',
+  ],
+  payment: {
+    // Pendiente: pegar acá el link de pago de Mercado Pago.
+    mercadoPagoUrl: '',
+    // Pendiente: datos bancarios reales (cuenta de Mercado Pago).
+    bank: {
+      holder: 'A completar',
+      bank: 'Mercado Pago',
+      alias: 'A.COMPLETAR',
+      cvu: '0000000000000000000000',
+    },
+    receiptMaxMb: 5,
+    receiptTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
+    transferConfirmationHours: 48,
+  },
+};
+
+/** Orden y visibilidad de las secciones de la landing. Apagar una es cambiar `enabled`. */
+export const LANDING_SECTIONS: SectionToggle[] = [
+  { id: 'hero', enabled: true },
+  { id: 'pitch', enabled: true },
+  { id: 'program', enabled: true },
+  { id: 'offer', enabled: true },
+  { id: 'how', enabled: true },
+  { id: 'audience', enabled: true },
+  { id: 'bonus', enabled: true },
+  { id: 'testimonials', enabled: false },
+  { id: 'instructor', enabled: true },
+  { id: 'faq', enabled: true },
+];
