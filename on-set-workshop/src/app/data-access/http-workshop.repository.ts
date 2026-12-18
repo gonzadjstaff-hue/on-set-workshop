@@ -40,6 +40,7 @@ export class HttpWorkshopRepository extends WorkshopRepository {
             city: buyer.city,
             experience: buyer.experience,
             camera: buyer.camera,
+            dietary: buyer.dietary,
             acceptTerms: buyer.acceptTerms,
             acceptMarketing: buyer.acceptMarketing,
             method,

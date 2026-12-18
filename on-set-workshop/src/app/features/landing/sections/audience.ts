@@ -47,10 +47,10 @@ import { CtaButton } from '../../../shared/cta-button';
 })
 export class Audience {
   protected readonly yes = [
-    'Querés profesionalizar tu fotografía',
     'Querés aprender a trabajar con marcas',
     'Querés organizar tus propias producciones de moda',
     'Estás empezando: se admiten principiantes',
+    'Ya tenés experiencia, pero querés subir el nivel',
     'Querés fotos propias para potenciar tu porfolio',
   ];
   protected readonly no = [

@@ -1,0 +1,1 @@
+ALTER TABLE "registrations" ADD COLUMN "dietary" text DEFAULT '' NOT NULL;

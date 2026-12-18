@@ -16,7 +16,14 @@ export interface WorkshopDay {
   date: string;
   title: string;
   mode: string;
+  /** Lugar de la jornada presencial. */
+  place?: string;
   bullets: string[];
+}
+
+export interface PhotoRef {
+  src: string;
+  alt: string;
 }
 
 export interface BankAccount {
@@ -74,6 +81,7 @@ export interface BuyerData {
   city: string;
   experience: string;
   camera: string;
+  dietary: string;
   acceptTerms: boolean;
   acceptMarketing: boolean;
 }

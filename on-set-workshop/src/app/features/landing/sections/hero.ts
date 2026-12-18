@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { WORKSHOP } from '../../../core/workshop.config';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { PHOTOS, WORKSHOP } from '../../../core/workshop.config';
 import { SalesService } from '../../../core/sales.service';
 import { formatARS } from '../../../shared/format';
 import { Brand } from '../../../shared/brand';
@@ -21,6 +21,13 @@ import { Countdown } from '../../../shared/countdown';
             <h1>{{ w.hero.titleLead }} <span class="accent">{{ w.hero.titleAccent }}</span></h1>
             <p class="lead">{{ w.hero.subtitle }}</p>
 
+            <div class="hero__seats">
+              @if (isPresale()) {
+                <p class="hero__presale">{{ presaleSeats }} lugares valor preventa.</p>
+              }
+              <p class="hero__total">{{ w.totalSeats }} lugares en total.</p>
+            </div>
+
             @if (s.sales(); as state) {
               @if (state.status === 'open') {
                 <p class="hero__price">
@@ -37,10 +44,16 @@ import { Countdown } from '../../../shared/countdown';
             }
             <div class="cta-row">
               <app-cta />
-              <p class="micro">Pagás con Mercado Pago o transferencia · {{ w.totalSeats }} lugares en total</p>
+              <p class="micro">Pagás con Mercado Pago o transferencia</p>
             </div>
           </div>
-          <div class="photo-ph hero__photo" role="img" aria-label="Foto del workshop (placeholder)">Foto ON SET</div>
+          @if (photos.length) {
+            <div class="hero__photos" [class.hero__photos--two]="photos.length < 3">
+              @for (p of photos; track p.src) {
+                <img [src]="p.src" [alt]="p.alt" loading="eager" />
+              }
+            </div>
+          }
         </div>
       </div>
     </header>
@@ -50,13 +63,26 @@ import { Countdown } from '../../../shared/countdown';
     .hero__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; }
     .hero__kicker { margin-top: 0.2rem; }
     .hero__price { margin: 0; font-size: 1.15rem; }
-    .hero__photo { aspect-ratio: 4 / 5; }
+    .hero__seats { display: grid; gap: 0.2rem; }
+    .hero__seats p { margin: 0; }
+    .hero__presale { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.05; color: var(--red); }
+    .hero__total { font-weight: 600; font-size: 1.05rem; }
+    .hero__photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; align-items: start; }
+    .hero__photos--two { grid-template-columns: repeat(2, 1fr); }
+    .hero__photos img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius); }
+    .hero__photos img:nth-child(2) { margin-top: 2rem; }
     .cta-row { margin-top: 0.5rem; }
-    @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.15fr 0.85fr; gap: 4rem; } }
+    @media (min-width: 900px) { .hero__grid:has(.hero__photos) { grid-template-columns: 1fr 1fr; gap: 3rem; } }
   `,
 })
 export class Hero {
   protected readonly w = WORKSHOP;
   protected readonly s = inject(SalesService);
   protected readonly fmt = formatARS;
+  protected readonly photos = PHOTOS.hero;
+  protected readonly presaleSeats = WORKSHOP.tiers[0].seats;
+  protected readonly isPresale = computed(() => {
+    const st = this.s.sales();
+    return st.status === 'open' && st.tier.id === 'presale';
+  });
 }

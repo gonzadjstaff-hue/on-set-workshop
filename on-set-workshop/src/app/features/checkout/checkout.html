@@ -53,9 +53,12 @@
               <textarea rows="2" formControlName="experience" [attr.aria-invalid]="invalid('experience')"></textarea>
               @if (invalid('experience')) { <small class="err">Contanos brevemente tu experiencia.</small> }
             </label>
-            <label>¿Qué cámara usás?
+            <label>¿Qué cámara y lente/s usás?
               <input formControlName="camera" [attr.aria-invalid]="invalid('camera')" />
-              @if (invalid('camera')) { <small class="err">Indicá tu cámara.</small> }
+              @if (invalid('camera')) { <small class="err">Indicá tu cámara y lente/s.</small> }
+            </label>
+            <label>¿Tenés alguna restricción alimentaria?
+              <input formControlName="dietary" [attr.aria-invalid]="invalid('dietary')" />
             </label>
             <label class="check">
               <input type="checkbox" formControlName="acceptTerms" />

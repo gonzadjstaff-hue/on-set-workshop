@@ -1,4 +1,4 @@
-import { SectionToggle, WorkshopConfig } from '../domain/models';
+import { PhotoRef, SectionToggle, WorkshopConfig } from '../domain/models';
 
 /**
  * Única fuente de verdad del contenido variable: fechas, precios, cupos y pagos.
@@ -29,7 +29,7 @@ export const WORKSHOP: WorkshopConfig = {
       bullets: [
         'Presentación y dudas técnicas',
         'Introducción a la luz natural',
-        'Referencias, logística y materiales necesarios',
+        'Referencias, logística y tips',
       ],
     },
     {
@@ -37,6 +37,7 @@ export const WORKSHOP: WorkshopConfig = {
       date: 'Sábado 13 de marzo',
       title: 'Producción en exteriores',
       mode: 'Presencial',
+      place: 'Palermo, CABA',
       bullets: [
         'Producción de moda con luz natural',
         'Condiciones climáticas y modificadores',
@@ -49,12 +50,13 @@ export const WORKSHOP: WorkshopConfig = {
       date: 'Domingo 14 de marzo',
       title: 'Producción en estudio',
       mode: 'Presencial',
+      place: 'Estudio Fan, CABA',
       bullets: [
-        'Planificación de campañas, casting, estilismo y maquillaje',
+        'Planificación de campañas, estilismo y maquillaje',
         'Iluminación con flashes y modificadores',
         'Práctica con modelo, edición en vivo y exportación',
         'Marketing, redes, venta y trabajo independiente',
-        'Almuerzo previsto',
+        'Coffee break con refrigerio',
       ],
     },
   ],
@@ -63,11 +65,11 @@ export const WORKSHOP: WorkshopConfig = {
     'Marketing para fotógrafos y captación de clientes',
     'Recursos para una producción fotográfica',
     'Elección de modificadores de luz',
-    'Dirección, calidad, intensidad y temperatura de la luz',
-    'Rebotes, difusores y esquemas de estudio',
+    'Dirección, intensidad y temperatura de la luz',
+    'Producciones en estudio y exterior',
     'Dirección de modelos',
     'Edición en Lightroom: ajustes, color y exportación',
-    'Presentación del trabajo fotográfico',
+    'Tips para trabajar con marcas',
   ],
   payment: {
     // Pendiente: pegar acá el link de pago de Mercado Pago.
@@ -83,6 +85,15 @@ export const WORKSHOP: WorkshopConfig = {
     receiptTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
     transferConfirmationHours: 48,
   },
+};
+
+/**
+ * Fotografías de la página. Se completan con rutas de `public/` (por ejemplo '/images/hero-1.jpg').
+ * Mientras estén vacías, las secciones se muestran sin imagen (no hay recuadros de relleno).
+ */
+export const PHOTOS: { hero: PhotoRef[]; bonus: PhotoRef | null } = {
+  hero: [],
+  bonus: null,
 };
 
 /** Orden y visibilidad de las secciones de la landing. Apagar una es cambiar `enabled`. */

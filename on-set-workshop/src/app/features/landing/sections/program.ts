@@ -19,6 +19,7 @@ import { CtaButton } from '../../../shared/cta-button';
               <span class="day__num">{{ d.number }}</span>
               <span class="eyebrow">{{ d.date }} · {{ d.mode }}</span>
               <h3>{{ d.title }}</h3>
+              @if (d.place) { <p class="day__place">{{ d.place }}</p> }
               <ul class="day__list">
                 @for (b of d.bullets; track b) {
                   <li>{{ b }}</li>
@@ -41,6 +42,7 @@ import { CtaButton } from '../../../shared/cta-button';
     .days { display: grid; gap: 1.25rem; }
     .day { display: flex; flex-direction: column; gap: 0.7rem; }
     .day__num { font-family: var(--font-display); font-size: 3.2rem; line-height: 1; color: var(--red); }
+    .day__place { margin: 0; font-weight: 700; color: var(--red); }
     .day__list { display: grid; gap: 0.5rem; margin-top: 0.4rem; }
     .day__list li { padding-left: 1rem; position: relative; font-size: 0.97rem; }
     .day__list li::before { content: '—'; position: absolute; left: 0; color: var(--red); }

@@ -24,5 +24,10 @@ export const routes: Routes = [
     data: { page: 'withdrawal' },
     loadComponent: () => import('./features/legal/legal').then((m) => m.Legal),
   },
+  {
+    path: 'admin',
+    title: 'Panel · ON SET',
+    loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),
+  },
   { path: '**', redirectTo: '' },
 ];

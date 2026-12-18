@@ -1,0 +1,17 @@
+# Base de datos de desarrollo de ON SET. Puerto 5433 para no chocar con otras instancias de Postgres.
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: onset-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: onset
+      POSTGRES_PASSWORD: onset_dev_password
+      POSTGRES_DB: onset
+    ports:
+      - '5433:5432'
+    volumes:
+      - onset-db-data:/var/lib/postgresql/data
+
+volumes:
+  onset-db-data:

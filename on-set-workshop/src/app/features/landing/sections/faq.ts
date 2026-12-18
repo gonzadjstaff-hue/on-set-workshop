@@ -21,6 +21,7 @@ import { CtaButton } from '../../../shared/cta-button';
             </details>
           }
         </div>
+        <p class="faq__closing">Si tenés alguna duda, quedamos a tu disposición</p>
         <div class="cta-row"><app-cta label="Quiero mi lugar" /></div>
       </div>
     </section>
@@ -32,6 +33,7 @@ import { CtaButton } from '../../../shared/cta-button';
     summary::-webkit-details-marker { display: none; }
     summary::after { content: '+'; font-size: 1.4rem; line-height: 1; color: var(--red); }
     details[open] summary::after { content: '–'; }
+    .faq__closing { margin: 1.5rem 0 0; font-weight: 600; }
     .faq__item p { margin: 0 0 1.2rem; max-width: 60ch; }
   `,
 })
@@ -44,6 +46,6 @@ export class Faq {
     { q: '¿Cómo puedo pagar?', a: `Con Mercado Pago (pago directo, con el medio que prefieras) o por transferencia subiendo tu comprobante. Las transferencias se confirman dentro de las ${this.w.payment.transferConfirmationHours} horas.` },
     { q: '¿Entregan certificado?', a: 'Sí, un certificado físico de participación a nombre de cada asistente.' },
     { q: '¿Puedo arrepentirme de mi compra?', a: 'Sí. Podés ejercer tu derecho de arrepentimiento dentro del plazo que establece la ley. Más detalles en la página de arrepentimiento.' },
-    { q: '¿Qué tengo que llevar?', a: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pendiente de definir.' },
+    { q: '¿Qué tengo que llevar?', a: '¡Solo tu cámara, memoria y batería. Nosotros te damos libreta y lapicera!' },
   ];
 }

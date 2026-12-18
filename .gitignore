@@ -1,0 +1,28 @@
+# Dependencias y compilados
+node_modules/
+dist/
+.angular/
+*.tsbuildinfo
+coverage/
+
+# Secretos y datos locales (nunca al repo)
+.env
+.env.*
+!.env.example
+on-set-api/storage/
+
+# Archivos de herramientas de asistencia / agentes
+.claude/
+.agents/
+CLAUDE.md
+AGENTS.md
+
+# Editores y sistema
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+
+# Carpeta suelta sin uso
+New folder/

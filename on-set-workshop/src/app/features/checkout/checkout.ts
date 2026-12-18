@@ -67,8 +67,9 @@ export class Checkout {
     city: ['', [Validators.required, Validators.maxLength(80)]],
     experience: ['', [Validators.required, Validators.maxLength(400)]],
     camera: ['', [Validators.required, Validators.maxLength(120)]],
+    dietary: ['', [Validators.maxLength(200)]],
     acceptTerms: [false, Validators.requiredTrue],
-    acceptMarketing: [false],
+    acceptMarketing: [true],
   });
 
   private readonly dialog = viewChild<ElementRef<HTMLElement>>('dialog');

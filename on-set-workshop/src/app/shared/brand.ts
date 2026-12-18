@@ -10,9 +10,8 @@ import { WORKSHOP } from '../core/workshop.config';
   `,
   styles: `
     :host { display: inline-flex; flex-direction: column; line-height: 1; }
-    .brand__logo { font-family: var(--font-display); font-size: var(--brand-size, 1.8rem); letter-spacing: -0.01em; }
-    .brand__dot { color: var(--red); }
-    .brand__sig { margin-top: 0.3rem; font-size: 0.85rem; font-weight: 500; font-style: italic; }
+    .brand__logo { font-family: var(--font-display); font-size: var(--brand-size, 1.8rem); letter-spacing: -0.01em; color: var(--red); }
+        .brand__sig { margin-top: 0.3rem; font-size: 0.85rem; font-weight: 500; font-style: italic; }
   `,
 })
 export class Brand {
