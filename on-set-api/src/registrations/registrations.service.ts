@@ -157,12 +157,20 @@ export class RegistrationsService {
     // El archivo se escribe fuera de cualquier transacción.
     const key = await this.storage.save(registrationId, file.buffer, detected.ext);
 
-    const [updated] = await this.db
-      .update(registrations)
-      .set({ receiptKey: key, receiptSubmittedAt: new Date(), status: 'receipt_submitted' })
-      .where(and(eq(registrations.id, registrationId), inArray(registrations.status, ['pending_payment', 'receipt_submitted'])))
-      .returning();
+    // La base va primero: si no se puede registrar, se borra el archivo y el usuario ve el error.
+    let updated: RegistrationRow | undefined;
+    try {
+      [updated] = await this.db
+        .update(registrations)
+        .set({ receiptKey: key, receiptSubmittedAt: new Date(), status: 'receipt_submitted' })
+        .where(and(eq(registrations.id, registrationId), inArray(registrations.status, ['pending_payment', 'receipt_submitted'])))
+        .returning();
+    } catch (err) {
+      await this.storage.remove(key);
+      throw err;
+    }
     if (!updated) {
+      await this.storage.remove(key);
       throw new ConflictException({ code: 'NOT_PENDING', message: 'Esta reserva ya no admite comprobantes.' });
     }
     // Avisos en segundo plano: no demoran ni rompen la respuesta.

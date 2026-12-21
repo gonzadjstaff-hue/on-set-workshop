@@ -48,3 +48,15 @@ describe('ReceiptStorage (Supabase)', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('ReceiptStorage.remove', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('borra del bucket y no lanza aunque falle', async () => {
+    const fetchMock = vi.fn().mockRejectedValue(new Error('red caída'));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(storageWith(remote).remove('reg-1/a.pdf')).resolves.toBeUndefined();
+    const [, init] = fetchMock.mock.calls[0] as [string, { method: string }];
+    expect(init.method).toBe('DELETE');
+  });
+});

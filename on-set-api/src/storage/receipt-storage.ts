@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, resolve, sep } from 'node:path';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -71,6 +71,21 @@ export class ReceiptStorage {
     await mkdir(dirname(target), { recursive: true });
     await writeFile(target, buffer, { flag: 'wx' });
     return key;
+  }
+
+  /** Borra un comprobante (por ejemplo, si no se pudo registrar en la base). Nunca lanza. */
+  async remove(key: string): Promise<void> {
+    try {
+      if (this.remote) {
+        if (key.split('/').includes('..')) return;
+        await fetch(this.remoteUrl(key), { method: 'DELETE', headers: this.remote.headers, signal: AbortSignal.timeout(15_000) });
+      } else {
+        const target = resolve(this.root, key);
+        if (target.startsWith(this.root + sep)) await rm(target, { force: true });
+      }
+    } catch {
+      // Un archivo suelto no debe tapar el error original.
+    }
   }
 
   /** Lee un comprobante por su clave. Devuelve null si no existe o no es un archivo válido. */
