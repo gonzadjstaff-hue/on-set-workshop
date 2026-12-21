@@ -25,20 +25,47 @@ export function detectReceiptType(buf: Buffer): DetectedFile | null {
 }
 
 /**
- * Guarda comprobantes en disco local. En producción esta clase se reemplaza por
- * una implementación sobre almacenamiento de objetos (S3/R2) con la misma firma.
+ * Guarda comprobantes en un bucket privado de Supabase Storage si hay SUPABASE_URL y clave;
+ * si no, en disco local (desarrollo y tests). Misma firma en los dos casos.
  */
 @Injectable()
 export class ReceiptStorage {
   private readonly root: string;
+  private readonly remote: { baseUrl: string; headers: Record<string, string> } | null;
 
   constructor(config: ConfigService<Env, true>) {
     this.root = resolve(config.get('RECEIPTS_DIR', { infer: true }));
+    const url = config.get('SUPABASE_URL', { infer: true });
+    const key = config.get('SUPABASE_SERVICE_ROLE_KEY', { infer: true });
+    const bucket = config.get('SUPABASE_RECEIPTS_BUCKET', { infer: true });
+    if (url && key) {
+      // Las claves nuevas (sb_secret_...) no son JWT: solo van en `apikey`.
+      const headers: Record<string, string> = { apikey: key };
+      if (!key.startsWith('sb_')) headers.Authorization = `Bearer ${key}`;
+      this.remote = { baseUrl: `${url.replace(/\/+$/, '')}/storage/v1/object/${encodeURIComponent(bucket)}`, headers };
+    } else {
+      this.remote = null;
+    }
+  }
+
+  private remoteUrl(key: string): string {
+    return `${this.remote!.baseUrl}/${key.split('/').map(encodeURIComponent).join('/')}`;
   }
 
   /** Devuelve la clave relativa guardada en la base de datos. */
   async save(registrationId: string, buffer: Buffer, ext: DetectedFile['ext']): Promise<string> {
     const key = `${registrationId}/${randomUUID()}.${ext}`;
+    if (this.remote) {
+      const detected = detectReceiptType(buffer);
+      const res = await fetch(this.remoteUrl(key), {
+        method: 'POST',
+        headers: { ...this.remote.headers, 'Content-Type': detected?.mime ?? 'application/octet-stream', 'x-upsert': 'false' },
+        body: new Uint8Array(buffer),
+        signal: AbortSignal.timeout(30_000),
+      });
+      if (!res.ok) throw new Error(`Supabase Storage respondió ${res.status} al guardar el comprobante`);
+      return key;
+    }
     const target = resolve(this.root, key);
     if (!target.startsWith(this.root + sep)) throw new Error('Ruta de comprobante inválida');
     await mkdir(dirname(target), { recursive: true });
@@ -46,12 +73,20 @@ export class ReceiptStorage {
     return key;
   }
 
-  /** Lee un comprobante por su clave. Devuelve null si no existe o la ruta se sale de la carpeta. */
+  /** Lee un comprobante por su clave. Devuelve null si no existe o no es un archivo válido. */
   async read(key: string): Promise<{ buffer: Buffer; mime: string } | null> {
-    const target = resolve(this.root, key);
-    if (!target.startsWith(this.root + sep)) return null;
     try {
-      const buffer = await readFile(target);
+      let buffer: Buffer;
+      if (this.remote) {
+        if (key.split('/').includes('..')) return null;
+        const res = await fetch(this.remoteUrl(key), { headers: this.remote.headers, signal: AbortSignal.timeout(30_000) });
+        if (!res.ok) return null;
+        buffer = Buffer.from(await res.arrayBuffer());
+      } else {
+        const target = resolve(this.root, key);
+        if (!target.startsWith(this.root + sep)) return null;
+        buffer = await readFile(target);
+      }
       const detected = detectReceiptType(buffer);
       return detected ? { buffer, mime: detected.mime } : null;
     } catch {

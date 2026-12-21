@@ -7,6 +7,12 @@ export const envSchema = z.object({
   CORS_ORIGINS: z.string().default('http://localhost:4200'),
   MERCADOPAGO_PAYMENT_URL: z.string().default(''),
   RECEIPTS_DIR: z.string().default('storage/receipts'),
+  /** URL del proyecto de Supabase. Vacía = los comprobantes se guardan en disco (RECEIPTS_DIR). */
+  SUPABASE_URL: z.string().default(''),
+  /** Clave secreta (sb_secret_... o service_role). Solo del lado del servidor. */
+  SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
+  /** Bucket privado de Storage donde se guardan los comprobantes. */
+  SUPABASE_RECEIPTS_BUCKET: z.string().default('receipts'),
   /** Contraseña del panel de transferencias. Vacía = panel deshabilitado. */
   ADMIN_PASSWORD: z.string().default(''),
   /** Firma de los tokens del panel (mínimo 32 caracteres). */
