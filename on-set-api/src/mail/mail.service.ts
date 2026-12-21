@@ -4,8 +4,9 @@ import type { Env } from '../config/env.js';
 import type { MailMessage } from './mail.templates.js';
 
 /**
- * Envía mails por la API de Resend. Sin RESEND_API_KEY solo registra el mensaje en el log.
+ * Envía mails por la API transaccional de Brevo. Sin BREVO_API_KEY solo registra el mensaje en el log.
  * Nunca lanza: un mail caído no debe romper una reserva.
+ * Para cambiar de proveedor solo hay que reemplazar el cuerpo de `send`.
  */
 @Injectable()
 export class MailService {
@@ -14,25 +15,29 @@ export class MailService {
   constructor(private readonly config: ConfigService<Env, true>) {}
 
   async send(message: MailMessage): Promise<boolean> {
-    const apiKey = this.config.get('RESEND_API_KEY', { infer: true });
+    const apiKey = this.config.get('BREVO_API_KEY', { infer: true });
     if (!apiKey) {
-      this.logger.log(`[sin RESEND_API_KEY] mail a ${message.to}: ${message.subject}`);
+      this.logger.log(`[sin BREVO_API_KEY] mail a ${message.to}: ${message.subject}`);
       return false;
     }
     try {
-      const res = await fetch('https://api.resend.com/emails', {
+      const res = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+        headers: { 'api-key': apiKey, 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
-          from: this.config.get('MAIL_FROM', { infer: true }),
-          to: [message.to],
+          sender: {
+            name: this.config.get('MAIL_FROM_NAME', { infer: true }),
+            email: this.config.get('MAIL_FROM_EMAIL', { infer: true }),
+          },
+          to: [{ email: message.to }],
           subject: message.subject,
-          text: message.text,
+          textContent: message.text,
+          ...(message.html ? { htmlContent: message.html } : {}),
         }),
         signal: AbortSignal.timeout(10_000),
       });
       if (!res.ok) {
-        this.logger.error(`Resend respondió ${res.status} para "${message.subject}"`);
+        this.logger.error(`Brevo respondió ${res.status} para "${message.subject}"`);
         return false;
       }
       return true;

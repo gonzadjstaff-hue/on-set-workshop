@@ -11,8 +11,11 @@ export const envSchema = z.object({
   ADMIN_PASSWORD: z.string().default(''),
   /** Firma de los tokens del panel (mínimo 32 caracteres). */
   ADMIN_TOKEN_SECRET: z.string().default(''),
-  RESEND_API_KEY: z.string().default(''),
-  MAIL_FROM: z.string().default('ON SET <onboarding@resend.dev>'),
+  /** Clave de la API de Brevo. Vacía = los mails solo se registran en el log. */
+  BREVO_API_KEY: z.string().default(''),
+  MAIL_FROM_NAME: z.string().default('ON SET'),
+  /** Debe ser un remitente verificado en Brevo. */
+  MAIL_FROM_EMAIL: z.string().default(''),
   /** Quién recibe el aviso de cada comprobante nuevo (vacío = sin aviso). */
   ADMIN_NOTIFY_EMAIL: z.string().default(''),
   TRANSFER_HOLD_HOURS: z.coerce.number().positive().default(48),
