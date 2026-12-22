@@ -21,3 +21,21 @@ describe('plantillas de mail', () => {
     expect(m.html).toContain('&lt;script&gt;');
   });
 });
+
+describe('mails de arrepentimiento', () => {
+  const data = { code: 'ARR-ABCD2345', fullName: 'Ana Pérez', email: 'ana@example.com', phone: '11 5555 0000', matched: true };
+
+  it('incluyen el código en asunto, texto y HTML', async () => {
+    const { withdrawalReceivedMail } = await import('./mail.templates.js');
+    const m = withdrawalReceivedMail(data);
+    expect(m.subject).toContain('ARR-ABCD2345');
+    expect(m.text).toContain('ARR-ABCD2345');
+    expect(m.html).toContain('ARR-ABCD2345');
+  });
+
+  it('escapan el nombre en el aviso interno', async () => {
+    const { withdrawalAlertMail } = await import('./mail.templates.js');
+    const m = withdrawalAlertMail({ ...data, fullName: '<b>x</b>' }, 'admin@example.com');
+    expect(m.html).not.toContain('<b>x</b>');
+  });
+});

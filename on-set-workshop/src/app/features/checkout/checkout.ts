@@ -185,5 +185,6 @@ export class Checkout {
   protected back(): void {
     this.error.set(null);
     this.step.set(this.step() === 'method' ? 'data' : 'method');
+    this.file.set(null);
   }
 }

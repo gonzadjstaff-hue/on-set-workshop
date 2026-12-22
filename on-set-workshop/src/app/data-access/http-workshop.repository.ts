@@ -2,12 +2,12 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { RegistrationError, type RegistrationErrorCode } from '../domain/errors';
-import { Availability, BuyerData, Lead, PaymentMethod, RegistrationResult } from '../domain/models';
+import { Availability, BuyerData, Lead, PaymentMethod, RegistrationResult, WithdrawalRequest } from '../domain/models';
 import { WorkshopRepository } from '../domain/workshop.repository';
 
 /** URL base de la API. En producción se sobreescribe con el dominio real del backend. */
 export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
-  factory: () => 'http://localhost:3000/api',
+  factory: () => 'https://on-set-workshop.onrender.com/api',
 });
 
 const KNOWN_CODES: RegistrationErrorCode[] = ['SOLD_OUT', 'ALREADY_REGISTERED', 'NOT_PENDING'];
@@ -61,6 +61,10 @@ export class HttpWorkshopRepository extends WorkshopRepository {
     } catch (error) {
       throw this.toDomainError(error);
     }
+  }
+
+  async requestWithdrawal(request: WithdrawalRequest): Promise<{ code: string }> {
+    return firstValueFrom(this.http.post<{ code: string }>(`${this.base}/withdrawals`, request));
   }
 
   private toDomainError(error: unknown): RegistrationError {

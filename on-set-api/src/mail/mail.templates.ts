@@ -90,3 +90,58 @@ export function receiptAlertMail(r: BuyerDetail, to: string): MailMessage {
     }),
   };
 }
+
+interface WithdrawalMailData {
+  code: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  /** true si el mail coincide con una reserva existente. */
+  matched: boolean;
+}
+
+/** Al participante: recibimos su solicitud de arrepentimiento. */
+export function withdrawalReceivedMail(d: WithdrawalMailData): MailMessage {
+  const paragraphs = [
+    `Hola ${clean(d.fullName)},`,
+    'Recibimos tu solicitud de arrepentimiento. Este es el código de identificación de tu trámite:',
+    d.code,
+    'Dentro de las 24 horas te escribimos con la información para gestionar el reintegro, cuando corresponda.',
+  ];
+  return {
+    to: d.email,
+    subject: `Recibimos tu solicitud de arrepentimiento · ${d.code}`,
+    text: [...paragraphs.flatMap((p) => [p, '']), 'ON SET · by Antonella Garcez'].join('\n'),
+    html: renderMail({
+      preheader: `Tu código de solicitud: ${d.code}`,
+      eyebrow: 'Arrepentimiento',
+      title: 'Recibimos tu solicitud',
+      paragraphs: [paragraphs[0], paragraphs[1], paragraphs[3]],
+      rows: [{ label: 'Código', value: d.code }],
+      note: 'Guardá este código para cualquier consulta sobre tu trámite.',
+    }),
+  };
+}
+
+/** A la organización: llegó una solicitud de arrepentimiento. */
+export function withdrawalAlertMail(d: WithdrawalMailData, to: string): MailMessage {
+  const rows = [
+    { label: 'Código', value: d.code },
+    { label: 'Nombre', value: clean(d.fullName) },
+    { label: 'Mail', value: clean(d.email) },
+    { label: 'Teléfono', value: clean(d.phone) },
+    { label: 'Reserva encontrada', value: d.matched ? 'Sí (mismo mail)' : 'No hay reserva con ese mail' },
+  ];
+  return {
+    to,
+    subject: `Arrepentimiento nuevo: ${clean(d.fullName)} · ${d.code}`,
+    text: ['Llegó una solicitud de arrepentimiento.', '', ...rows.map((x) => `${x.label}: ${x.value}`)].join('\n'),
+    html: renderMail({
+      preheader: `${clean(d.fullName)} solicitó el arrepentimiento (${d.code}).`,
+      eyebrow: 'Aviso interno',
+      title: 'Solicitud de arrepentimiento',
+      paragraphs: ['Hay que responderle dentro de las 24 horas con la información del reintegro.'],
+      rows,
+    }),
+  };
+}

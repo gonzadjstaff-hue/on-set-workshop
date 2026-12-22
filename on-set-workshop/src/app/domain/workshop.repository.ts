@@ -1,4 +1,4 @@
-import { Availability, BuyerData, Lead, PaymentMethod, RegistrationResult } from './models';
+import { Availability, BuyerData, Lead, PaymentMethod, RegistrationResult, WithdrawalRequest } from './models';
 
 /**
  * Contrato de acceso a datos. Los componentes dependen de esta clase abstracta,
@@ -10,4 +10,6 @@ export abstract class WorkshopRepository {
   abstract saveLead(lead: Lead): Promise<void>;
   abstract createRegistration(buyer: BuyerData, method: PaymentMethod): Promise<RegistrationResult>;
   abstract uploadReceipt(registrationId: string, file: File): Promise<void>;
+  /** Botón de arrepentimiento: devuelve el código único de la solicitud. */
+  abstract requestWithdrawal(request: WithdrawalRequest): Promise<{ code: string }>;
 }

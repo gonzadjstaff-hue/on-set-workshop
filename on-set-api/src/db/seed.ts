@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/node-postgres';
+import { sql } from 'drizzle-orm';
 import { events, ticketTiers } from './schema.js';
 
 /** Crea la edición de marzo 2027 si no existe. Es idempotente. */
@@ -24,14 +25,23 @@ await db
       eventId: event.id,
       code: 'presale',
       label: 'Preventa',
-      price: 250000,
+      price: 280000,
       seats: 5,
       position: 1,
       endsAt: new Date('2026-12-27T23:59:59-03:00'),
     },
-    { eventId: event.id, code: 'regular', label: 'Precio regular', price: 350000, seats: 7, position: 2 },
+    { eventId: event.id, code: 'regular', label: 'Precio regular', price: 380000, seats: 7, position: 2 },
   ])
-  .onConflictDoNothing();
+  .onConflictDoUpdate({
+    target: [ticketTiers.eventId, ticketTiers.code],
+    set: {
+      label: sql`excluded.label`,
+      price: sql`excluded.price`,
+      seats: sql`excluded.seats`,
+      position: sql`excluded.position`,
+      endsAt: sql`excluded.ends_at`,
+    },
+  });
 
 console.log(`Edición lista: ${event.slug} (${event.id})`);
 await (db.$client as { end(): Promise<void> }).end();

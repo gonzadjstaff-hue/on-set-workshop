@@ -100,6 +100,23 @@ export const registrations = pgTable(
   (t) => [index().on(t.eventId, t.status), index().on(t.eventId, t.email)],
 );
 
+/** Solicitudes del botón de arrepentimiento. El código único se le informa a la persona por mail. */
+export const withdrawals = pgTable(
+  'withdrawals',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    code: text().notNull().unique(),
+    eventId: uuid().notNull().references(() => events.id),
+    /** Reserva que coincide por mail, si existe (puede ser null). */
+    registrationId: uuid().references(() => registrations.id),
+    fullName: text().notNull(),
+    email: text().notNull(),
+    phone: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index().on(t.email)],
+);
+
 export type EventRow = typeof events.$inferSelect;
 export type TicketTierRow = typeof ticketTiers.$inferSelect;
 export type RegistrationRow = typeof registrations.$inferSelect;

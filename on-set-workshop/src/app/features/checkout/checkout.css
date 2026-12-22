@@ -21,7 +21,17 @@ textarea { resize: vertical; }
 .bank { display: grid; gap: 0.6rem; margin: 1rem 0; padding: 1rem; background: var(--cream); border-radius: var(--radius); }
 .bank dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .bank dd { margin: 0; font-weight: 600; word-break: break-all; }
-.upload { margin-bottom: 1rem; }
+.upload__title { margin: 1rem 0 0.5rem; font-weight: 700; }
+.upload { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.upload__btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  min-height: 5.5rem; padding: 0.8rem; border: 2px dashed var(--red); border-radius: var(--radius);
+  background: var(--cream); font-weight: 700; text-align: center; cursor: pointer;
+}
+.upload__btn span { font-size: 1.6rem; line-height: 1; }
+.upload__btn:hover, .upload__btn:focus-within { background: var(--white); border-style: solid; }
+.upload__btn input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.upload__hint { margin: 0.6rem 0 1rem; font-size: 0.9rem; color: var(--muted); }
 .notice { padding: 0.8rem; background: var(--cream); border-radius: 6px; font-size: 0.9rem; }
 @media (min-width: 560px) {
   .dialog { padding: 2.2rem; }

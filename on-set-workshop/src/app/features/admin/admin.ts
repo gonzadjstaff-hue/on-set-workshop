@@ -114,6 +114,19 @@ const STATUS_LABEL: Record<Status, string> = {
         }
       }
     </main>
+
+    @if (receipt(); as rc) {
+      <div class="adm__modal" role="dialog" aria-modal="true" aria-label="Comprobante" (click)="closeReceipt()">
+        <div class="adm__modal-box" (click)="$event.stopPropagation()">
+          <button type="button" class="adm__btn adm__btn--ghost" (click)="closeReceipt()">Cerrar</button>
+          @if (rc.isPdf) {
+            <a class="adm__btn" [href]="rc.url" target="_blank" rel="noopener">Abrir PDF</a>
+          } @else {
+            <img [src]="rc.url" alt="Comprobante de pago" />
+          }
+        </div>
+      </div>
+    }
   `,
   styles: `
     :host { display: block; min-height: 100vh; background: var(--cream); padding-bottom: 3rem; }
@@ -140,6 +153,9 @@ const STATUS_LABEL: Record<Status, string> = {
     .adm__btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
     .adm__btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .adm__err { color: var(--red); font-weight: 600; }
+    .adm__modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 0.75); overflow: auto; }
+    .adm__modal-box { display: grid; gap: 0.8rem; justify-items: center; max-width: 100%; padding: 1rem; background: var(--white); border-radius: var(--radius); }
+    .adm__modal-box img { max-width: 100%; max-height: 75vh; object-fit: contain; }
     .adm__notice { padding: 0.7rem 1rem; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--white); font-weight: 600; }
   `,
 })
@@ -163,6 +179,7 @@ export class Admin implements OnInit {
   protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
+  protected readonly receipt = signal<{ url: string; isPdf: boolean } | null>(null);
   protected readonly visible = computed(() =>
     this.filter() === 'all' ? this.rows() : this.rows().filter((r) => r.status === this.filter()),
   );
@@ -231,8 +248,7 @@ export class Admin implements OnInit {
 
   protected async openReceipt(r: AdminRegistration): Promise<void> {
     this.error.set(null);
-    // Se abre la pestaña antes del pedido para que el navegador no la bloquee.
-    const tab = window.open('', '_blank');
+    this.busy.set(true);
     try {
       const blob = await firstValueFrom(
         this.http.get(`${this.base}/admin/registrations/${r.id}/receipt`, {
@@ -240,14 +256,20 @@ export class Admin implements OnInit {
           responseType: 'blob',
         }),
       );
-      const url = URL.createObjectURL(blob);
-      if (tab) tab.location.href = url;
-      else window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      this.closeReceipt();
+      // Se muestra dentro de la misma página: abrir pestañas con blob: falla en Safari de iPhone.
+      this.receipt.set({ url: URL.createObjectURL(blob), isPdf: blob.type === 'application/pdf' });
     } catch (e) {
-      tab?.close();
       this.handle(e, 'No se pudo abrir el comprobante.');
+    } finally {
+      this.busy.set(false);
     }
+  }
+
+  protected closeReceipt(): void {
+    const current = this.receipt();
+    if (current) URL.revokeObjectURL(current.url);
+    this.receipt.set(null);
   }
 
   protected async confirm(r: AdminRegistration): Promise<void> {

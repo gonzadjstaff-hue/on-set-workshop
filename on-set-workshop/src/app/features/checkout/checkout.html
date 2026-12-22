@@ -62,8 +62,7 @@
             </label>
             <label class="check">
               <input type="checkbox" formControlName="acceptTerms" />
-              <span>Acepto los <a routerLink="/terminos" target="_blank">términos y condiciones</a> y la
-                <a routerLink="/privacidad" target="_blank">política de privacidad</a>.</span>
+              <span>Acepto los <a routerLink="/terminos" target="_blank">términos y condiciones</a>, incluyendo la autorización de uso de mi imagen con fines comerciales y publicitarios.</span>
             </label>
             @if (invalid('acceptTerms')) { <small class="err">Tenés que aceptar para continuar.</small> }
             <label class="check">
@@ -91,6 +90,7 @@
         }
 
         @case ('mercadopago') {
+          <button type="button" class="link" (click)="back()">← Volver</button>
           <h2 id="co-title">Pagá con Mercado Pago</h2>
           <p>Tu reserva quedó registrada. Completá el pago para confirmar tu lugar y te llegará un mail de confirmación.</p>
           @if (paymentUrl()) {
@@ -101,6 +101,7 @@
         }
 
         @case ('transfer') {
+          <button type="button" class="link" (click)="back()">← Volver</button>
           <h2 id="co-title">Transferencia</h2>
           <p>Transferí {{ price() !== null ? fmt(price()!) : '' }} a esta cuenta y subí tu comprobante.</p>
           <dl class="bank">
@@ -116,9 +117,20 @@
               </div>
             }
           </dl>
-          <label class="upload">Comprobante (imagen o PDF, hasta {{ pay.receiptMaxMb }} MB)
-            <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onFile($event)" />
-          </label>
+          <p class="upload__title">Subí tu comprobante</p>
+          <div class="upload">
+            <label class="upload__btn">
+              <span aria-hidden="true">📁</span> Elegir archivo
+              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onFile($event)" />
+            </label>
+            <label class="upload__btn">
+              <span aria-hidden="true">📷</span> Sacar foto
+              <input type="file" accept="image/*" capture="environment" (change)="onFile($event)" />
+            </label>
+          </div>
+          <p class="upload__hint">
+            @if (file(); as f) { <strong>✔ {{ f.name }}</strong> } @else { Imagen o PDF, hasta {{ pay.receiptMaxMb }} MB. }
+          </p>
           <button type="button" class="btn btn--block" [disabled]="busy() || !file()" (click)="sendReceipt()">
             {{ busy() ? 'Enviando…' : 'Enviar comprobante' }}
           </button>

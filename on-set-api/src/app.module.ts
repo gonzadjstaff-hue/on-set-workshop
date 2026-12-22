@@ -9,6 +9,7 @@ import { AdminModule } from './admin/admin.module.js';
 import { EventsModule } from './events/events.module.js';
 import { LeadsModule } from './leads/leads.module.js';
 import { RegistrationsModule } from './registrations/registrations.module.js';
+import { WithdrawalsModule } from './withdrawals/withdrawals.module.js';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { RegistrationsModule } from './registrations/registrations.module.js';
     EventsModule,
     LeadsModule,
     RegistrationsModule,
+    WithdrawalsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

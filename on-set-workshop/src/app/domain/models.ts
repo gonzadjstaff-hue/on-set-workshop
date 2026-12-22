@@ -14,6 +14,8 @@ export interface TicketTier {
 export interface WorkshopDay {
   number: string;
   date: string;
+  /** Horario de la jornada, por ejemplo '18:00 hs.'. */
+  time: string;
   title: string;
   mode: string;
   /** Lugar de la jornada presencial. */
@@ -88,6 +90,12 @@ export interface BuyerData {
 
 /** Datos mínimos que se capturan apenas el visitante completa el primer paso. */
 export type Lead = Pick<BuyerData, 'firstName' | 'lastName' | 'email' | 'phone' | 'acceptMarketing'>;
+
+export interface WithdrawalRequest {
+  fullName: string;
+  email: string;
+  phone: string;
+}
 
 export interface Availability {
   soldSeats: number;
