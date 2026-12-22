@@ -9,13 +9,13 @@ import { PHOTOS } from '../../../core/workshop.config';
   template: `
     <section class="section section--cream">
       <div class="container inst" appReveal>
+        <span class="eyebrow inst__eyebrow">¿Quién da el workshop?</span>
         @if (photo) {
           <img class="inst__photo" [src]="photo.src" [alt]="photo.alt" loading="lazy" width="1200" height="1800" />
         } @else {
           <div class="photo-ph inst__photo" role="img" aria-label="Foto de Antonella Garcez (placeholder)">Foto Antonella</div>
         }
         <div class="inst__text">
-          <span class="eyebrow">¿Quién da el workshop?</span>
           <h2>Soy Antonella Garcez.</h2>
           <p class="lead">
             Hace ocho años que me desarrollo profesionalmente en el mundo de la fotografía, especializándome en la
@@ -59,12 +59,13 @@ import { PHOTOS } from '../../../core/workshop.config';
   `,
   styles: `
     .inst { display: grid; gap: 2rem; align-items: start; }
-    .inst h2 { margin: 0.6rem 0 1rem; }
+    .inst h2 { margin: 0 0 1rem; }
+    .inst__eyebrow { grid-column: 1 / -1; margin-bottom: -0.8rem; }
     .inst__text { display: grid; gap: 1rem; }
     .inst__text p { margin: 0; }
     .inst__photo { width: 100%; height: auto; aspect-ratio: 2 / 3; max-width: 26rem; object-fit: contain; border-radius: var(--radius); }
     .inst__quote { margin: 0.5rem 0; padding-left: 1.2rem; border-left: 4px solid var(--red); font-style: italic; font-weight: 500; }
-    @media (min-width: 900px) { .inst { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } .inst__photo { position: sticky; top: 2rem; } }
+    @media (min-width: 900px) { .inst { grid-template-columns: 0.8fr 1.2fr; column-gap: 4rem; } .inst__photo { position: sticky; top: 2rem; } }
   `,
 })
 export class Instructor {

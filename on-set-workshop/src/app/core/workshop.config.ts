@@ -100,9 +100,9 @@ export const WORKSHOP: WorkshopConfig = {
  */
 export const PHOTOS: { hero: PhotoRef[]; gallery: PhotoRef[]; instructor: PhotoRef | null; bonus: PhotoRef | null } = {
   hero: [
+    { src: '/images/ejemplo-4.jpg', alt: 'Retrato deportivo con luz dramática junto a unas anillas de gimnasia' },
     { src: '/images/ejemplo-1.jpg', alt: 'Fotografía de producto: una cartera sostenida en primer plano con una modelo enmarcada en el asa' },
     { src: '/images/ejemplo-2.jpg', alt: 'Fotografía de moda en estudio: modelo con pantalón de rayas y una bolsa de jean en movimiento' },
-    { src: '/images/ejemplo-4.jpg', alt: 'Retrato deportivo con luz dramática junto a unas anillas de gimnasia' },
   ],
   gallery: [
     { src: '/images/ejemplo-3.jpg', alt: 'Fotografía de moda: modelo con ropa celeste en un fondo claro' },

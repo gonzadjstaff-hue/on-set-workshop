@@ -50,9 +50,10 @@ import { CtaButton } from '../../../shared/cta-button';
     .day__list li { padding-left: 1rem; position: relative; font-size: 0.97rem; }
     .day__list li::before { content: '—'; position: absolute; left: 0; color: var(--red); }
     .topics__title { margin: 3rem 0 1rem; }
-    .topics { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-    .topics li { padding: 0.45rem 0.9rem; border: 2px solid var(--ink); border-radius: 999px; font-size: 0.9rem; font-weight: 500; }
-    @media (min-width: 900px) { .days { grid-template-columns: repeat(3, 1fr); } }
+    .topics { display: grid; gap: 0.7rem; }
+    .topics li { position: relative; padding-left: 1.4rem; font-weight: 500; }
+    .topics li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 0.5rem; height: 0.5rem; background: var(--red); }
+    @media (min-width: 900px) { .days { grid-template-columns: repeat(3, 1fr); } .topics { grid-template-columns: 1fr 1fr; column-gap: 3rem; } }
   `,
 })
 export class Program {
