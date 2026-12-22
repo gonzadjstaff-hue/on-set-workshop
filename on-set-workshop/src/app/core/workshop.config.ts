@@ -17,7 +17,7 @@ export const WORKSHOP: WorkshopConfig = {
   totalSeats: 12,
   salesOpensAt: '2026-12-21T00:00:00-03:00',
   tiers: [
-    { id: 'presale', label: 'Preventa', price: 280000, seats: 5, endsAt: '2026-12-27T23:59:59-03:00' },
+    { id: 'presale', label: 'Preventa', price: 280000, seats: 5, endsAt: '2026-12-31T18:00:00-03:00' },
     { id: 'regular', label: 'Precio regular', price: 380000, seats: 7 },
   ],
   days: [
