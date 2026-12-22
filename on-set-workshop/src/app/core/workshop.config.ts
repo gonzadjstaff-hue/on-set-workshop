@@ -15,7 +15,7 @@ export const WORKSHOP: WorkshopConfig = {
   },
   city: 'CABA',
   // WhatsApp de consultas: código de país y de área, sin "+" ni espacios (ej. 5491123456789). Vacío = sin botón.
-  whatsapp: '',
+  whatsapp: '5491161462330',
   totalSeats: 12,
   salesOpensAt: '2026-12-21T00:00:00-03:00',
   tiers: [
