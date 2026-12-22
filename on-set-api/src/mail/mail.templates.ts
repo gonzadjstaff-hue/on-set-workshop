@@ -91,6 +91,22 @@ export function receiptAlertMail(r: BuyerDetail, to: string): MailMessage {
   };
 }
 
+/** A la organización: algo del cobro automático requiere atención manual. */
+export function adminNoticeMail(to: string, subject: string, paragraphs: string[], rows: { label: string; value: string }[] = []): MailMessage {
+  return {
+    to,
+    subject: clean(subject),
+    text: [...paragraphs, '', ...rows.map((x) => `${x.label}: ${x.value}`)].join('\n'),
+    html: renderMail({
+      preheader: clean(subject),
+      eyebrow: 'Aviso interno',
+      title: clean(subject),
+      paragraphs,
+      rows,
+    }),
+  };
+}
+
 interface WithdrawalMailData {
   code: string;
   fullName: string;

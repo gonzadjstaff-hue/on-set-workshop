@@ -25,6 +25,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/legal/legal').then((m) => m.Legal),
   },
   {
+    path: 'pago',
+    title: 'Tu pago · ON SET',
+    loadComponent: () => import('./features/payment-result/payment-result').then((m) => m.PaymentResult),
+  },
+  {
     path: 'admin',
     title: 'Panel · ON SET',
     loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),

@@ -92,6 +92,8 @@ export const registrations = pgTable(
     acceptMarketing: boolean().notNull().default(false),
     /** Mientras el pago esté pendiente, el lugar se reserva hasta esta fecha. */
     holdExpiresAt: timestamp({ withTimezone: true }).notNull(),
+    /** Id del pago aprobado en Mercado Pago (también evita confirmar dos veces el mismo aviso). */
+    mpPaymentId: text().unique(),
     receiptKey: text(),
     receiptSubmittedAt: timestamp({ withTimezone: true }),
     paidAt: timestamp({ withTimezone: true }),

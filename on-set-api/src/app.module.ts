@@ -8,6 +8,7 @@ import { validateEnv, type Env } from './config/env.js';
 import { AdminModule } from './admin/admin.module.js';
 import { EventsModule } from './events/events.module.js';
 import { LeadsModule } from './leads/leads.module.js';
+import { MercadoPagoModule } from './mercadopago/mercadopago.module.js';
 import { RegistrationsModule } from './registrations/registrations.module.js';
 import { WithdrawalsModule } from './withdrawals/withdrawals.module.js';
 
@@ -30,6 +31,7 @@ import { WithdrawalsModule } from './withdrawals/withdrawals.module.js';
     AdminModule,
     EventsModule,
     LeadsModule,
+    MercadoPagoModule,
     RegistrationsModule,
     WithdrawalsModule,
   ],

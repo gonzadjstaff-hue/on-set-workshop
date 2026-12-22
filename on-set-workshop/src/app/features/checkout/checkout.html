@@ -94,7 +94,8 @@
           <h2 id="co-title">Pagá con Mercado Pago</h2>
           <p>Tu reserva quedó registrada. Completá el pago para confirmar tu lugar y te llegará un mail de confirmación.</p>
           @if (paymentUrl()) {
-            <a class="btn btn--block" [href]="paymentUrl()" target="_blank" rel="noopener">Ir a Mercado Pago</a>
+            <a class="btn btn--block" [href]="paymentUrl()">Ir a Mercado Pago</a>
+            <p class="muted">Vas a pagar en el sitio de Mercado Pago y después volvés acá. Tu lugar queda reservado por 60 minutos.</p>
           } @else {
             <p class="notice">Link de pago pendiente de configurar (<code>payment.mercadoPagoUrl</code>).</p>
           }

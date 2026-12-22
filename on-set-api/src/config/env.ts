@@ -6,6 +6,14 @@ export const envSchema = z.object({
   DATABASE_URL: z.string().min(1),
   CORS_ORIGINS: z.string().default('http://localhost:4200'),
   MERCADOPAGO_PAYMENT_URL: z.string().default(''),
+  /** Access Token de Mercado Pago (de prueba `TEST-...` o de producción `APP_USR-...`). Vacío = sin pago automático. */
+  MERCADOPAGO_ACCESS_TOKEN: z.string().default(''),
+  /** Clave secreta del webhook (panel de Mercado Pago > Webhooks). Sin ella se rechazan todos los avisos. */
+  MERCADOPAGO_WEBHOOK_SECRET: z.string().default(''),
+  /** URL pública de esta API (para que Mercado Pago avise). Vacía = se usa RENDER_EXTERNAL_URL si existe. */
+  API_PUBLIC_URL: z.string().default(''),
+  /** Render la completa solo. */
+  RENDER_EXTERNAL_URL: z.string().default(''),
   RECEIPTS_DIR: z.string().default('storage/receipts'),
   /** URL del proyecto de Supabase. Vacía = los comprobantes se guardan en disco (RECEIPTS_DIR). */
   SUPABASE_URL: z.string().default(''),

@@ -9,8 +9,9 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, desc, eq, gt, inArray, or } from 'drizzle-orm';
 import type { Env } from '../config/env.js';
 import type { Database } from '../db/database.js';
-import { events, registrations, type RegistrationRow } from '../db/schema.js';
+import { events, registrations, ticketTiers, type RegistrationRow } from '../db/schema.js';
 import { MailService } from '../mail/mail.service.js';
+import { MercadoPagoService } from '../mercadopago/mercadopago.service.js';
 import { receiptAlertMail, receiptReceivedMail } from '../mail/mail.templates.js';
 import { resolveSales } from '../events/pricing.js';
 import { countHeldSeats } from '../events/seats.js';
@@ -42,6 +43,7 @@ export class RegistrationsService {
     private readonly storage: ReceiptStorage,
     private readonly config: ConfigService<Env, true>,
     private readonly mail: MailService,
+    private readonly mercadoPago: MercadoPagoService,
   ) {}
 
   private holdUntil(method: CreateRegistrationInput['method'], now: Date): Date {
@@ -122,7 +124,21 @@ export class RegistrationsService {
       return { row: created, tierCode: sales.tier.code };
     });
 
-    const paymentUrl = this.config.get('MERCADOPAGO_PAYMENT_URL', { infer: true });
+    let paymentUrl: string | null = null;
+    if (row.row.method === 'mercadopago') {
+      if (this.mercadoPago.enabled) {
+        // Pago automático: Mercado Pago avisa por webhook y la reserva se confirma sola.
+        const [info] = await this.db
+          .select({ eventName: events.name, tierLabel: ticketTiers.label })
+          .from(ticketTiers)
+          .innerJoin(events, eq(events.id, ticketTiers.eventId))
+          .where(eq(ticketTiers.id, row.row.tierId));
+        paymentUrl = await this.mercadoPago.createCheckout(row.row, info?.eventName ?? 'ON SET', info?.tierLabel ?? '');
+      } else {
+        // Sin Access Token: link de pago fijo y confirmación manual en el panel.
+        paymentUrl = this.config.get('MERCADOPAGO_PAYMENT_URL', { infer: true }) || null;
+      }
+    }
     return {
       registrationId: row.row.id,
       status: 'pending_payment',
@@ -130,7 +146,7 @@ export class RegistrationsService {
       amount: row.row.price,
       tier: row.tierCode,
       holdExpiresAt: row.row.holdExpiresAt.toISOString(),
-      paymentUrl: row.row.method === 'mercadopago' && paymentUrl ? paymentUrl : null,
+      paymentUrl,
     };
   }
 
