@@ -62,7 +62,7 @@ import { PHOTOS } from '../../../core/workshop.config';
     .inst h2 { margin: 0.6rem 0 1rem; }
     .inst__text { display: grid; gap: 1rem; }
     .inst__text p { margin: 0; }
-    .inst__photo { width: 100%; aspect-ratio: 4 / 5; max-width: 26rem; object-fit: cover; border-radius: var(--radius); }
+    .inst__photo { width: 100%; height: auto; aspect-ratio: 2 / 3; max-width: 26rem; object-fit: contain; border-radius: var(--radius); }
     .inst__quote { margin: 0.5rem 0; padding-left: 1.2rem; border-left: 4px solid var(--red); font-style: italic; font-weight: 500; }
     @media (min-width: 900px) { .inst { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } .inst__photo { position: sticky; top: 2rem; } }
   `,
