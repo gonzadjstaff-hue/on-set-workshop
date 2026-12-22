@@ -41,27 +41,33 @@ export function receiptReceivedMail(r: Buyer, eventName: string): MailMessage {
   };
 }
 
+/** Cronograma que se le recuerda a quien ya pagó. Tiene que coincidir con el de la página (workshop.config.ts). */
+const SCHEDULE = [
+  { label: 'Vie 12/03 · 18:00', value: 'Encuentro introductorio por Zoom' },
+  { label: 'Sáb 13/03 · 16:00 a 19:00', value: 'Práctica en exteriores, Palermo' },
+  { label: 'Dom 14/03 · 11:00 a 17:00', value: 'Estudio en Estudio Fan, con coffee break' },
+];
+
 /** Al comprador: pago confirmado. (Se dispara al confirmar en el panel o por el webhook.) */
 export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
   const name = clean(r.firstName);
   const paragraphs = [
     `Hola ${name},`,
-    `Confirmamos tu pago de ${pesos(r.price)}. Tu lugar en ${eventName} está reservado.`,
-    'Más adelante te escribimos con los detalles del workshop.',
+    `¡Ya está! Confirmamos tu pago de ${pesos(r.price)} y tu lugar en ${eventName} es tuyo.`,
+    'Estas son las fechas de marzo de 2027, para que las agendes:',
   ];
+  const note = 'Antes del workshop te vamos a enviar por mail el link de Zoom, las direcciones y los puntos de encuentro.';
   return {
     to: r.email,
     subject: `Lugar confirmado · ${eventName}`,
-    text: [...paragraphs.flatMap((p) => [p, '']), 'ON SET · by Antonella Garcez'].join('\n'),
+    text: [...paragraphs, '', ...SCHEDULE.map((x) => `${x.label}: ${x.value}`), '', note, '', 'ON SET · by Antonella Garcez'].join('\n'),
     html: renderMail({
-      preheader: 'Tu lugar en el workshop está reservado.',
+      preheader: 'Tu lugar está confirmado. Guardá las fechas.',
       eyebrow: 'Lugar confirmado',
       title: '¡Nos vemos en el set!',
       paragraphs,
-      rows: [
-        { label: 'Pago confirmado', value: pesos(r.price) },
-        { label: 'Estado', value: 'Lugar reservado' },
-      ],
+      rows: [...SCHEDULE, { label: 'Pago confirmado', value: pesos(r.price) }],
+      note,
     }),
   };
 }
