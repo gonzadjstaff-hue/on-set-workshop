@@ -40,6 +40,8 @@ export interface WorkshopConfig {
   brand: { name: string; signature: string };
   hero: { badge: string; kicker: string; titleLead: string; titleAccent: string; subtitle: string };
   city: string;
+  /** WhatsApp de consultas, solo dígitos con código de país. Vacío = sin botón. */
+  whatsapp: string;
   totalSeats: number;
   /** Fecha a partir de la cual se vende (se usa como "ahora" al prerenderizar). */
   salesOpensAt: string;
