@@ -79,10 +79,10 @@ export const WORKSHOP: WorkshopConfig = {
     mercadoPagoUrl: '',
     // Pendiente: datos bancarios reales (cuenta de Mercado Pago).
     bank: {
-      holder: 'A completar',
+      holder: 'Maria Antonella Garcez',
       bank: 'Mercado Pago',
-      alias: 'A.COMPLETAR',
-      cvu: '0000000000000000000000',
+      alias: 'antonellagarcezph',
+      cvu: '0000003100050963781900',
     },
     receiptMaxMb: 5,
     receiptTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
