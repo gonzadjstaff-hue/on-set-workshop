@@ -20,7 +20,7 @@ export const WORKSHOP: WorkshopConfig = {
   salesOpensAt: '2026-12-21T00:00:00-03:00',
   tiers: [
     { id: 'presale', label: 'Preventa', price: 280000, seats: 5, endsAt: '2026-12-31T18:00:00-03:00' },
-    { id: 'regular', label: 'Precio regular', price: 380000, seats: 7 },
+    { id: 'regular', label: 'Inversión', price: 380000, seats: 7 },
   ],
   days: [
     {

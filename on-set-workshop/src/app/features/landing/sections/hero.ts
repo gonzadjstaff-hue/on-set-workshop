@@ -27,7 +27,19 @@ import { Countdown } from '../../../shared/countdown';
           <span class="eyebrow hero__kicker">{{ w.hero.kicker }} · {{ w.city }}</span>
           <h1>{{ w.hero.titleLead }} <span class="accent">{{ w.hero.titleAccent }}</span></h1>
           <p class="lead">{{ w.hero.subtitle }}</p>
+        </div>
+        @if (photos.length > 1) {
+          <div class="hero__dots" aria-hidden="true">
+            @for (p of photos; track p.src; let i = $index) {
+              <span [class.on]="i === active()"></span>
+            }
+          </div>
+        }
+      </div>
+    </header>
 
+    <section class="section section--cream intro">
+      <div class="container intro__inner">
           <div class="hero__seats">
             @if (isPresale()) {
               <p class="hero__presale">{{ presaleSeats }} lugares valor preventa.</p>
@@ -53,33 +65,27 @@ import { Countdown } from '../../../shared/countdown';
             <app-cta />
             <p class="micro">Pagás con Mercado Pago o transferencia</p>
           </div>
-        </div>
-        @if (photos.length > 1) {
-          <div class="hero__dots" aria-hidden="true">
-            @for (p of photos; track p.src; let i = $index) {
-              <span [class.on]="i === active()"></span>
-            }
-          </div>
-        }
       </div>
-    </header>
+    </section>
   `,
   styles: `
-    .hero { position: relative; overflow: hidden; min-height: 100dvh; display: flex; flex-direction: column; padding-block: 1.5rem 3rem; isolation: isolate; }
+    .hero { position: relative; overflow: hidden; min-height: 100svh; display: flex; flex-direction: column; padding-block: 1.5rem; isolation: isolate; }
     .hero__bg { position: absolute; inset: 0; z-index: -1; background: var(--ink); }
     .hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 25%; opacity: 0; transform: scale(1); transition: opacity 1.4s ease; }
     .hero__slide--on { opacity: 1; animation: heroZoom 9s ease-out forwards; }
     @keyframes heroZoom { from { transform: scale(1); } to { transform: scale(1.09); } }
-    .hero__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(23, 23, 23, 0.95) 0%, rgba(23, 23, 23, 0.78) 45%, rgba(23, 23, 23, 0.3) 75%, rgba(23, 23, 23, 0.55) 100%); }
+    .hero__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(23, 23, 23, 0.94) 0%, rgba(23, 23, 23, 0.75) 30%, rgba(23, 23, 23, 0.1) 58%, rgba(23, 23, 23, 0) 78%, rgba(23, 23, 23, 0.5) 100%); }
     @media (min-width: 900px) { .hero__shade { background: linear-gradient(90deg, rgba(23, 23, 23, 0.88) 0%, rgba(23, 23, 23, 0.6) 45%, rgba(23, 23, 23, 0.08) 80%), linear-gradient(to top, rgba(23, 23, 23, 0.7) 0%, transparent 40%); } }
-    .hero__inner { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; flex: 1; }
-    .hero__copy { display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; max-width: 40rem; }
+    .hero__inner { position: relative; display: flex; flex-direction: column; gap: 1.5rem; flex: 1; }
+    .hero__copy { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 1.1rem; max-width: 40rem; }
     .hero__copy h1 { text-shadow: 0 2px 24px rgba(0, 0, 0, 0.35); }
-    .hero__kicker { margin-top: 0.2rem; }
+    .hero__kicker { margin-top: 0.2rem; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
+    .intro { min-height: 100svh; display: flex; align-items: center; }
+    .intro__inner { display: flex; flex-direction: column; align-items: flex-start; gap: 1.4rem; }
     .hero__price { margin: 0; font-size: 1.15rem; }
     .hero__seats { display: grid; gap: 0.2rem; }
     .hero__seats p { margin: 0; }
-    .hero__presale { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.05; color: var(--cream); }
+    .hero__presale { font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.05; }
     .hero__total { font-weight: 600; font-size: 1.05rem; }
     .hero__dots { display: flex; gap: 0.5rem; }
     .hero__dots span { width: 2rem; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.35); transition: background 0.4s; }
