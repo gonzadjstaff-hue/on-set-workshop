@@ -101,7 +101,7 @@ describe('panel de transferencias (e2e)', () => {
       .set('Authorization', auth)
       .expect(200);
     expect(pending.body).toHaveLength(1);
-    expect(pending.body[0]).toMatchObject({ id, hasReceipt: true, dietary: 'Vegetariana', price: 250000 });
+    expect(pending.body[0]).toMatchObject({ id, hasReceipt: true, dietary: 'Vegetariana', price: 225000 });
     await http.get('/api/admin/registrations?status=nada').set('Authorization', auth).expect(400);
   });
 

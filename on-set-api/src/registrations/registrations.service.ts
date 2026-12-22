@@ -13,7 +13,7 @@ import { events, registrations, ticketTiers, type RegistrationRow } from '../db/
 import { MailService } from '../mail/mail.service.js';
 import { MercadoPagoService } from '../mercadopago/mercadopago.service.js';
 import { receiptAlertMail, receiptReceivedMail } from '../mail/mail.templates.js';
-import { resolveSales } from '../events/pricing.js';
+import { priceFor, resolveSales } from '../events/pricing.js';
 import { countHeldSeats } from '../events/seats.js';
 import { EventsService } from '../events/events.service.js';
 import { detectReceiptType, ReceiptStorage } from '../storage/receipt-storage.js';
@@ -94,13 +94,15 @@ export class RegistrationsService {
 
       if (existing) {
         // Reintento de la misma persona (por ejemplo, cambió de medio de pago): se conserva
-        // su tramo y su precio, y se renueva la reserva.
+        // su tramo, se recalcula el precio según el medio y se renueva la reserva.
+        const tier = tiers.find((t) => t.id === existing.tierId);
+        const price = tier ? priceFor(tier.price, method) : existing.price;
         const [updated] = await tx
           .update(registrations)
-          .set({ ...buyer, method, holdExpiresAt: this.holdUntil(method, now) })
+          .set({ ...buyer, method, price, holdExpiresAt: this.holdUntil(method, now) })
           .where(eq(registrations.id, existing.id))
           .returning();
-        return { row: updated, tierCode: tiers.find((t) => t.id === updated.tierId)?.code ?? '' };
+        return { row: updated, tierCode: tier?.code ?? '' };
       }
 
       const held = await countHeldSeats(tx, event.id, now);
@@ -116,7 +118,7 @@ export class RegistrationsService {
           eventId: event.id,
           tierId: sales.tier.id,
           method,
-          price: sales.tier.price,
+          price: priceFor(sales.tier.price, method),
           acceptedTermsAt: now,
           holdExpiresAt: this.holdUntil(method, now),
         })

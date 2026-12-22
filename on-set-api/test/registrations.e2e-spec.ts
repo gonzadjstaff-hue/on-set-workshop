@@ -107,8 +107,8 @@ describe('reservas (e2e, PostgreSQL real)', () => {
     expect(ok).toHaveLength(12);
     expect(soldOut).toHaveLength(8);
     expect(soldOut.every((r) => r.body.code === 'SOLD_OUT')).toBe(true);
-    expect(ok.filter((r) => r.body.amount === 250000)).toHaveLength(5);
-    expect(ok.filter((r) => r.body.amount === 350000)).toHaveLength(7);
+    expect(ok.filter((r) => r.body.amount === 225000)).toHaveLength(5);
+    expect(ok.filter((r) => r.body.amount === 315000)).toHaveLength(7);
 
     const active = await http.get('/api/events/active').expect(200);
     expect(active.body.seatsLeft).toBe(0);
@@ -120,6 +120,7 @@ describe('reservas (e2e, PostgreSQL real)', () => {
     const second = await http.post('/api/registrations').send(buyer(1, 'transfer')).expect(201);
     expect(second.body.registrationId).toBe(first.body.registrationId);
     expect(second.body.method).toBe('transfer');
+    expect(second.body.amount).toBe(225000);
 
     const active = await http.get('/api/events/active').expect(200);
     expect(active.body.soldSeats).toBe(1);

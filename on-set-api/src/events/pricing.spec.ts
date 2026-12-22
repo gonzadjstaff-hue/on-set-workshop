@@ -1,4 +1,4 @@
-import { resolveSales } from './pricing.js';
+import { priceFor, resolveSales } from './pricing.js';
 
 const tiers = [
   { code: 'presale', price: 250000, seats: 5, endsAt: new Date('2026-12-28T02:59:59Z') },
@@ -27,5 +27,13 @@ describe('resolveSales', () => {
 
   it('is sold out at 12', () => {
     expect(resolveSales(tiers, 12, 12, during).status).toBe('sold-out');
+  });
+});
+
+describe('priceFor', () => {
+  it('takes 10% off only for transfers', () => {
+    expect(priceFor(280000, 'transfer')).toBe(252000);
+    expect(priceFor(380000, 'transfer')).toBe(342000);
+    expect(priceFor(280000, 'mercadopago')).toBe(280000);
   });
 });

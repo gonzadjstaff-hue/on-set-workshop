@@ -51,6 +51,7 @@ export interface WorkshopConfig {
   payment: {
     mercadoPagoUrl: string;
     bank: BankAccount;
+    transferDiscount: number;
     receiptMaxMb: number;
     receiptTypes: string[];
     transferConfirmationHours: number;

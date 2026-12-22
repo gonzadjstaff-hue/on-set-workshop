@@ -78,10 +78,12 @@
           <div class="methods">
             <button type="button" class="method" [disabled]="busy()" (click)="choose('mercadopago')">
               <strong>Mercado Pago</strong>
+              @if (price() !== null) { <b class="method__price">{{ fmt(price()!) }}</b> }
               <span>Pagás ahora, en un solo pago, con el medio que prefieras. Confirmación automática.</span>
             </button>
             <button type="button" class="method" [disabled]="busy()" (click)="choose('transfer')">
               <strong>Transferencia</strong>
+              @if (transferPrice() !== null) { <b class="method__price">{{ fmt(transferPrice()!) }} · {{ discountPercent }}% de descuento</b> }
               <span>Transferís a nuestra cuenta y subís el comprobante. Confirmamos dentro de las {{ pay.transferConfirmationHours }} horas.</span>
             </button>
           </div>
@@ -104,17 +106,29 @@
         @case ('transfer') {
           <button type="button" class="link" (click)="back()">← Volver</button>
           <h2 id="co-title">Transferencia</h2>
-          <p>Transferí {{ price() !== null ? fmt(price()!) : '' }} a esta cuenta y subí tu comprobante.</p>
+          <p>Transferí el importe a esta cuenta y subí tu comprobante.</p>
+          @if (price() !== null) {
+            <p class="total">
+              <span>Importe a transferir</span>
+              <strong>{{ fmt(price()!) }}</strong>
+              <small>Incluye el {{ discountPercent }}% de descuento por transferencia.</small>
+            </p>
+          }
           <dl class="bank">
             @for (r of [
-              { l: 'Titular', v: pay.bank.holder },
-              { l: 'Banco', v: pay.bank.bank },
-              { l: 'Alias', v: pay.bank.alias },
-              { l: 'CVU', v: pay.bank.cvu }
+              { l: 'Titular', v: pay.bank.holder, copy: false },
+              { l: 'Banco', v: pay.bank.bank, copy: false },
+              { l: 'Alias', v: pay.bank.alias, copy: true },
+              { l: 'CVU', v: pay.bank.cvu, copy: true }
             ]; track r.l) {
               <div>
                 <dt>{{ r.l }}</dt>
-                <dd>{{ r.v }} <button type="button" class="link" (click)="copy(r.l, r.v)">{{ copied() === r.l ? 'Copiado' : 'Copiar' }}</button></dd>
+                <dd>
+                  {{ r.v }}
+                  @if (r.copy) {
+                    <button type="button" class="link" (click)="copy(r.l, r.v)">{{ copied() === r.l ? 'Copiado' : 'Copiar' }}</button>
+                  }
+                </dd>
               </div>
             }
           </dl>

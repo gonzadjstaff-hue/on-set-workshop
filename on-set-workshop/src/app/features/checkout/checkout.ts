@@ -39,6 +39,7 @@ export class Checkout {
 
   protected readonly pay = WORKSHOP.payment;
   protected readonly fmt = formatARS;
+  protected readonly discountPercent = Math.round(WORKSHOP.payment.transferDiscount * 100);
   protected readonly isOpen = this.service.isOpen;
   protected readonly step = signal<Step>('data');
   protected readonly busy = signal(false);
@@ -53,6 +54,10 @@ export class Checkout {
   protected readonly price = computed(() => {
     const s = this.sales.sales();
     return this.amount() ?? (s.status === 'open' ? s.tier.price : null);
+  });
+  protected readonly transferPrice = computed(() => {
+    const s = this.sales.sales();
+    return s.status === 'open' ? Math.round(s.tier.price * (1 - this.pay.transferDiscount)) : null;
   });
   protected readonly stepNumber = computed(
     () => ({ data: 1, method: 2, mercadopago: 3, transfer: 3, done: 3 })[this.step()],
@@ -184,6 +189,7 @@ export class Checkout {
 
   protected back(): void {
     this.error.set(null);
+    this.amount.set(null);
     this.step.set(this.step() === 'method' ? 'data' : 'method');
     this.file.set(null);
   }

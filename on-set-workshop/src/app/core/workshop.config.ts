@@ -86,6 +86,8 @@ export const WORKSHOP: WorkshopConfig = {
       alias: 'antonellagarcezph',
       cvu: '0000003100050963781900',
     },
+    // Descuento por transferencia (0.1 = 10%). El que cobra es el de la API: events/pricing.ts.
+    transferDiscount: 0.1,
     receiptMaxMb: 5,
     receiptTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
     transferConfirmationHours: 48,
