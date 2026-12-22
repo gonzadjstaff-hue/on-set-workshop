@@ -1,3 +1,4 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, inject, signal } from '@angular/core';
 import { WORKSHOP } from '../../../core/workshop.config';
 import { SalesService } from '../../../core/sales.service';
@@ -8,10 +9,10 @@ import { Countdown } from '../../../shared/countdown';
 @Component({
   selector: 'app-offer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CtaButton, Countdown],
+  imports: [Reveal, CtaButton, Countdown],
   template: `
     <section class="section section--ink" id="reservar">
-      <div class="container offer">
+      <div class="container offer" appReveal>
         <div>
           <span class="eyebrow">Tu lugar</span>
           <h2>{{ isPresale() ? 'Reservá con precio de preventa.' : 'Reservá tu lugar.' }}</h2>

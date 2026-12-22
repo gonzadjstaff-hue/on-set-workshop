@@ -1,12 +1,14 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { PHOTOS } from '../../../core/workshop.config';
 
 @Component({
   selector: 'app-instructor',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Reveal],
   template: `
     <section class="section section--cream">
-      <div class="container inst">
+      <div class="container inst" appReveal>
         @if (photo) {
           <img class="inst__photo" [src]="photo.src" [alt]="photo.alt" loading="lazy" width="1200" height="1800" />
         } @else {

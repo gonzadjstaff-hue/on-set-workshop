@@ -94,9 +94,16 @@ export const WORKSHOP: WorkshopConfig = {
  * Fotografías de la página. Se completan con rutas de `public/` (por ejemplo '/images/hero-1.jpg').
  * Mientras estén vacías, las secciones se muestran sin imagen (no hay recuadros de relleno).
  */
-export const PHOTOS: { hero: PhotoRef[]; instructor: PhotoRef | null; bonus: PhotoRef | null } = {
+export const PHOTOS: { hero: PhotoRef[]; gallery: PhotoRef[]; instructor: PhotoRef | null; bonus: PhotoRef | null } = {
   hero: [
     { src: '/images/ejemplo-1.jpg', alt: 'Fotografía de producto: una cartera sostenida en primer plano con una modelo enmarcada en el asa' },
+    { src: '/images/ejemplo-2.jpg', alt: 'Fotografía de moda en estudio: modelo con pantalón de rayas y una bolsa de jean en movimiento' },
+    { src: '/images/ejemplo-4.jpg', alt: 'Retrato deportivo con luz dramática junto a unas anillas de gimnasia' },
+  ],
+  gallery: [
+    { src: '/images/ejemplo-3.jpg', alt: 'Fotografía de moda: modelo con ropa celeste en un fondo claro' },
+    { src: '/images/ejemplo-1.jpg', alt: 'Fotografía de producto: una cartera sostenida en primer plano con una modelo enmarcada en el asa' },
+    { src: '/images/ejemplo-5.jpg', alt: 'Retrato deportivo con polvo de magnesio flotando en el aire' },
     { src: '/images/ejemplo-2.jpg', alt: 'Fotografía de moda en estudio: modelo con pantalón de rayas y una bolsa de jean en movimiento' },
     { src: '/images/ejemplo-4.jpg', alt: 'Retrato deportivo con luz dramática junto a unas anillas de gimnasia' },
   ],
@@ -108,6 +115,7 @@ export const PHOTOS: { hero: PhotoRef[]; instructor: PhotoRef | null; bonus: Pho
 export const LANDING_SECTIONS: SectionToggle[] = [
   { id: 'hero', enabled: true },
   { id: 'pitch', enabled: true },
+  { id: 'gallery', enabled: true },
   { id: 'program', enabled: true },
   { id: 'offer', enabled: true },
   { id: 'how', enabled: true },

@@ -58,6 +58,7 @@ export interface WorkshopConfig {
 export type SectionId =
   | 'hero'
   | 'pitch'
+  | 'gallery'
   | 'program'
   | 'how'
   | 'audience'

@@ -1,12 +1,14 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { WORKSHOP } from '../../../core/workshop.config';
 
 @Component({
   selector: 'app-how',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Reveal],
   template: `
     <section class="section">
-      <div class="container">
+      <div class="container" appReveal>
         <div class="section__head">
           <span class="eyebrow">Cómo reservar tu lugar</span>
           <h2>TRES PASOS Y LISTO</h2>

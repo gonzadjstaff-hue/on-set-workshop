@@ -1,11 +1,13 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 @Component({
   selector: 'app-pitch',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Reveal],
   template: `
     <section class="section">
-      <div class="container pitch">
+      <div class="container pitch" appReveal>
         <div>
           <span class="eyebrow">De qué se trata</span>
           <h2>Creá una producción de moda desde cero.</h2>

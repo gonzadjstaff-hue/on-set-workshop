@@ -1,13 +1,14 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { CtaButton } from '../../../shared/cta-button';
 
 @Component({
   selector: 'app-audience',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CtaButton],
+  imports: [Reveal, CtaButton],
   template: `
     <section class="section section--cream">
-      <div class="container">
+      <div class="container" appReveal>
         <div class="section__head">
           <span class="eyebrow">¿Es para vos?</span>
           <h2>Fijate si este workshop es tu próximo paso.</h2>

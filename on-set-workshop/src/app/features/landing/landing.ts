@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { LANDING_SECTIONS } from '../../core/workshop.config';
 import { Hero } from './sections/hero';
 import { Pitch } from './sections/pitch';
+import { Gallery } from './sections/gallery';
 import { Program } from './sections/program';
 import { Offer } from './sections/offer';
 import { How } from './sections/how';
@@ -17,13 +18,14 @@ import { StickyBar } from './sections/sticky-bar';
 @Component({
   selector: 'app-landing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Hero, Pitch, Program, Offer, How, Audience, Bonus, Testimonials, Instructor, Faq, Footer, StickyBar],
+  imports: [Hero, Pitch, Gallery, Program, Offer, How, Audience, Bonus, Testimonials, Instructor, Faq, Footer, StickyBar],
   template: `
     <main>
       @for (s of sections; track s.id) {
         @switch (s.id) {
           @case ('hero') { <app-hero /> }
           @case ('pitch') { <app-pitch /> }
+          @case ('gallery') { <app-gallery /> }
           @case ('program') { <app-program /> }
           @case ('offer') { <app-offer /> }
           @case ('how') { <app-how /> }

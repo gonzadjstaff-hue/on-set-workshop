@@ -1,3 +1,4 @@
+import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { WORKSHOP } from '../../../core/workshop.config';
 import { CtaButton } from '../../../shared/cta-button';
@@ -5,10 +6,10 @@ import { CtaButton } from '../../../shared/cta-button';
 @Component({
   selector: 'app-faq',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CtaButton],
+  imports: [Reveal, CtaButton],
   template: `
     <section class="section" id="faq">
-      <div class="container">
+      <div class="container" appReveal>
         <div class="section__head">
           <span class="eyebrow">Preguntas frecuentes</span>
           <h2>Todo lo que querés saber antes de reservar.</h2>
