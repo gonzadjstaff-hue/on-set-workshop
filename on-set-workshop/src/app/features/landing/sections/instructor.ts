@@ -25,8 +25,8 @@ import { PHOTOS } from '../../../core/workshop.config';
           </p>
           <p>
             Este recorrido me permitió trabajar con marcas como Footy, Magic Store (Disney oficial Arg) y empresas
-            internacionales como Buquebus, así como con personalidades como Luciana Salazar, Flavio Mendoza,
-            Verónica de la Canal y Nicolás Cabré. Mis fotografías fueron publicadas en distintas oportunidades en
+            internacionales como Buquebus, así como con personalidades como Luciana Salazar, Flavio Mendoza y
+            Verónica de la Canal. Mis fotografías fueron publicadas en distintas oportunidades en
             revista CARAS y mi trabajo como directora fue destacado en Infobae.
           </p>
           <p>
