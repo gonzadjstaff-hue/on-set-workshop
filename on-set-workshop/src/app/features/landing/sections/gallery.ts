@@ -11,7 +11,7 @@ import { Reveal } from '../../../shared/reveal';
     @if (photos.length) {
       <section class="gal section--ink" aria-label="Fotografías de ejemplo">
         <div class="container gal__head" appReveal>
-          <span class="eyebrow">Así se ve el resultado</span>
+          <span class="eyebrow"></span>
           <h2>Producciones reales. Fotos que vendan.</h2>
         </div>
         <div class="gal__strip">
