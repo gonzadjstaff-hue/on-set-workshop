@@ -1,7 +1,7 @@
-import { BadGatewayException, Injectable, Logger } from '@nestjs/common';
+import { BadGatewayException, Injectable, Logger, type OnApplicationBootstrap, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { and, count, eq, inArray } from 'drizzle-orm';
+import { and, count, eq, gt, inArray } from 'drizzle-orm';
 import type { Env } from '../config/env.js';
 import type { Database } from '../db/database.js';
 import { events, registrations, type RegistrationRow } from '../db/schema.js';
@@ -27,8 +27,13 @@ export type PaymentOutcome =
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Cada cuánto se le pregunta a Mercado Pago por las reservas sin confirmar. */
+const RECONCILE_EVERY_MS = 30_000;
+/** Reservas más viejas que esto ya no se consultan. */
+const RECONCILE_WINDOW_MS = 48 * 3_600_000;
+
 @Injectable()
-export class MercadoPagoService {
+export class MercadoPagoService implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly logger = new Logger(MercadoPagoService.name);
 
   constructor(
@@ -36,6 +41,63 @@ export class MercadoPagoService {
     private readonly config: ConfigService<Env, true>,
     private readonly mail: MailService,
   ) {}
+
+  private timers: NodeJS.Timeout[] = [];
+  private reconciling = false;
+  /** Pagos aprobados que ya se procesaron: evita repetir el aviso a la organización en cada vuelta. */
+  private readonly handled = new Set<string>();
+
+  onApplicationBootstrap(): void {
+    if (!this.enabled) return;
+    const run = () => void this.reconcile().catch((err) => this.logger.error(`No se pudo revisar los pagos: ${(err as Error).message}`));
+    this.timers = [setTimeout(run, 5_000), setInterval(run, RECONCILE_EVERY_MS)];
+  }
+
+  onApplicationShutdown(): void {
+    for (const t of this.timers) clearTimeout(t);
+  }
+
+  /**
+   * Respaldo del webhook: busca en Mercado Pago los pagos de las reservas que siguen pendientes.
+   * Así una reserva pagada se confirma aunque el aviso no llegue o se rechace.
+   */
+  async reconcile(): Promise<void> {
+    if (this.reconciling) return;
+    this.reconciling = true;
+    try {
+      const pending = await this.db
+        .select({ id: registrations.id })
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.status, 'pending_payment'),
+            eq(registrations.method, 'mercadopago'),
+            gt(registrations.createdAt, new Date(Date.now() - RECONCILE_WINDOW_MS)),
+          ),
+        );
+      for (const { id } of pending) {
+        try {
+          const res = await fetch(`${API}/v1/payments/search?external_reference=${id}`, {
+            headers: { Authorization: `Bearer ${this.token}` },
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!res.ok) throw new Error(`Mercado Pago respondió ${res.status}`);
+          const { results = [] } = (await res.json()) as { results?: MpPayment[] };
+          for (const p of results) {
+            const paymentId = String(p.id);
+            if (p.status !== 'approved' || this.handled.has(paymentId)) continue;
+            const outcome = await this.settle(paymentId);
+            this.handled.add(paymentId);
+            this.logger.log(`Pago ${paymentId} encontrado al revisar: ${outcome}`);
+          }
+        } catch (err) {
+          this.logger.error(`No se pudo revisar la reserva ${id}: ${(err as Error).message}`);
+        }
+      }
+    } finally {
+      this.reconciling = false;
+    }
+  }
 
   /** true si hay Access Token: los pagos se crean por API y se confirman solos. */
   get enabled(): boolean {

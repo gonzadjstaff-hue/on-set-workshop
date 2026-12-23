@@ -14,6 +14,7 @@ process.env.API_PUBLIC_URL = 'https://api.example.com';
 process.env.CORS_ORIGINS = 'https://front.example.com';
 
 const { AppModule } = await import('../src/app.module.js');
+const { MercadoPagoService } = await import('../src/mercadopago/mercadopago.service.js');
 const db = drizzle(process.env.DATABASE_URL, { casing: 'snake_case' });
 
 const buyer = (i: number) => ({
@@ -56,6 +57,10 @@ describe('Mercado Pago (e2e, Mercado Pago simulado)', () => {
         return preferenceStatus === 201
           ? Response.json({ init_point: 'https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=abc' }, { status: 201 })
           : new Response('boom', { status: 500 });
+      }
+      const search = url.match(/\/v1\/payments\/search\?external_reference=(.+)$/);
+      if (search) {
+        return Response.json({ results: Object.values(payments).filter((p) => (p as { external_reference: string }).external_reference === search[1]) });
       }
       const m = url.match(/^https:\/\/api\.mercadopago\.com\/v1\/payments\/(.+)$/);
       if (m) {
@@ -166,6 +171,18 @@ describe('Mercado Pago (e2e, Mercado Pago simulado)', () => {
     const res = await http.post('/api/webhooks/mercadopago?data.id=555&type=payment').set(signed('555')).expect(200);
     expect(res.body.outcome).toBe('needs-attention');
     expect((await statusOf(r.registrationId)).status).toBe('cancelled');
+  });
+
+  it('confirma un pago aprobado aunque el aviso nunca haya llegado', async () => {
+    const r = await reserve();
+    const pending = await reserve(2);
+    payments['888'] = { id: 888, status: 'approved', external_reference: r.registrationId, transaction_amount: 350000, currency_id: 'ARS' };
+
+    await app.get(MercadoPagoService).reconcile();
+
+    expect((await statusOf(r.registrationId)).status).toBe('paid');
+    expect((await statusOf(r.registrationId)).mpPaymentId).toBe('888');
+    expect((await statusOf(pending.registrationId)).status).toBe('pending_payment');
   });
 
   it('ignora avisos de otros tipos y pagos de otras referencias', async () => {
