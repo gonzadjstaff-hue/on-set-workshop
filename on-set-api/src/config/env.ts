@@ -25,7 +25,7 @@ export const envSchema = z.object({
   MAIL_FROM_EMAIL: z.string().default(''),
   /** Quién recibe los avisos internos: pagos a revisar y arrepentimientos (vacío = sin aviso). */
   ADMIN_NOTIFY_EMAIL: z.string().default(''),
-  MERCADOPAGO_HOLD_MINUTES: z.coerce.number().positive().default(60),
+  MERCADOPAGO_HOLD_MINUTES: z.coerce.number().positive().default(20),
 });
 
 export type Env = z.infer<typeof envSchema>;

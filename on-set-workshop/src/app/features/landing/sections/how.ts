@@ -36,7 +36,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 export class How {
   protected readonly steps = [
     { title: 'Completá tus datos', text: 'Nombre, contacto, nivel de experiencia y la cámara que usás.' },
-    { title: 'Pagá con Mercado Pago', text: 'Con el medio que prefieras. Tu lugar queda reservado por 60 minutos mientras pagás.' },
+    { title: 'Pagá con Mercado Pago', text: 'Con el medio que prefieras. Tu lugar queda reservado por 20 minutos mientras pagás.' },
     {
       title: 'Recibí tu confirmación',
       text: 'Cuando se acredita el pago, te llega un mail con tu lugar confirmado y las fechas.',
