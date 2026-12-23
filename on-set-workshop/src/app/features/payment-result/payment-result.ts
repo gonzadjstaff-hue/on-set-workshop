@@ -25,7 +25,7 @@ const MENSAJES: Record<Estado, { titulo: string; lineas: string[] }> = {
     titulo: 'No se pudo completar el pago',
     lineas: [
       'No se hizo ningún cobro. Podés intentarlo de nuevo con el mismo mail: tu reserva se mantiene un rato.',
-      'Si el problema sigue, probá con otro medio de pago o con transferencia.',
+      'Si el problema sigue, probá con otro medio de pago o escribinos.',
     ],
   },
 };

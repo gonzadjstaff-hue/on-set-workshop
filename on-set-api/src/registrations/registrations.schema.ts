@@ -13,7 +13,7 @@ export const createRegistrationSchema = z.object({
   dietary: z.string().trim().max(200).default(''),
   acceptTerms: z.literal(true, { error: 'Tenés que aceptar los términos.' }),
   acceptMarketing: z.boolean().default(false),
-  method: z.enum(['mercadopago', 'transfer']),
+  method: z.literal('mercadopago'),
 });
 
 export type CreateRegistrationInput = z.infer<typeof createRegistrationSchema>;

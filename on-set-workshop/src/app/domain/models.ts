@@ -28,14 +28,6 @@ export interface PhotoRef {
   alt: string;
 }
 
-export interface BankAccount {
-  holder: string;
-  bank: string;
-  alias: string;
-  cvu: string;
-  note?: string;
-}
-
 export interface WorkshopConfig {
   brand: { name: string; signature: string };
   hero: { badge: string; kicker: string; titleLead: string; titleAccent: string; subtitle: string };
@@ -50,11 +42,6 @@ export interface WorkshopConfig {
   topics: string[];
   payment: {
     mercadoPagoUrl: string;
-    bank: BankAccount;
-    transferDiscount: number;
-    receiptMaxMb: number;
-    receiptTypes: string[];
-    transferConfirmationHours: number;
   };
 }
 
@@ -75,8 +62,6 @@ export interface SectionToggle {
   id: SectionId;
   enabled: boolean;
 }
-
-export type PaymentMethod = 'mercadopago' | 'transfer';
 
 export interface BuyerData {
   firstName: string;

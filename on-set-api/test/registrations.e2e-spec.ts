@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -11,19 +8,13 @@ import { events, registrations, ticketTiers } from '../src/db/schema.js';
 // Base de pruebas separada de la de desarrollo. Debe fijarse antes de importar AppModule.
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgres://onset:onset_dev_password@localhost:5433/onset_test';
-const receiptsDir = mkdtempSync(join(tmpdir(), 'onset-receipts-'));
-process.env.RECEIPTS_DIR = receiptsDir;
 process.env.MERCADOPAGO_PAYMENT_URL = 'https://mpago.example/link';
 
 const { AppModule } = await import('../src/app.module.js');
 
 const db = drizzle(process.env.DATABASE_URL, { casing: 'snake_case' });
-const PNG = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.from('0000000d49484452', 'hex'),
-]);
 
-const buyer = (i: number, method: 'mercadopago' | 'transfer' = 'transfer') => ({
+const buyer = (i: number) => ({
   firstName: 'Ana',
   lastName: `Prueba${i}`,
   email: `ana${i}@example.com`,
@@ -34,7 +25,7 @@ const buyer = (i: number, method: 'mercadopago' | 'transfer' = 'transfer') => ({
   camera: 'Sony A7 III',
   acceptTerms: true,
   acceptMarketing: false,
-  method,
+  method: 'mercadopago' as const,
 });
 
 describe('reservas (e2e, PostgreSQL real)', () => {
@@ -73,7 +64,6 @@ describe('reservas (e2e, PostgreSQL real)', () => {
   afterAll(async () => {
     await app.close();
     await (db.$client as { end(): Promise<void> }).end();
-    rmSync(receiptsDir, { recursive: true, force: true });
   });
 
   it('informa el tramo vigente y los lugares', async () => {
@@ -91,7 +81,7 @@ describe('reservas (e2e, PostgreSQL real)', () => {
   it('el precio lo decide el servidor aunque el cliente mande otro', async () => {
     const res = await http
       .post('/api/registrations')
-      .send({ ...buyer(1, 'mercadopago'), price: 1 })
+      .send({ ...buyer(1), price: 1 })
       .expect(201);
     expect(res.body.amount).toBe(250000);
     expect(res.body.paymentUrl).toBe('https://mpago.example/link');
@@ -107,20 +97,19 @@ describe('reservas (e2e, PostgreSQL real)', () => {
     expect(ok).toHaveLength(12);
     expect(soldOut).toHaveLength(8);
     expect(soldOut.every((r) => r.body.code === 'SOLD_OUT')).toBe(true);
-    expect(ok.filter((r) => r.body.amount === 225000)).toHaveLength(5);
-    expect(ok.filter((r) => r.body.amount === 315000)).toHaveLength(7);
+    expect(ok.filter((r) => r.body.amount === 250000)).toHaveLength(5);
+    expect(ok.filter((r) => r.body.amount === 350000)).toHaveLength(7);
 
     const active = await http.get('/api/events/active').expect(200);
     expect(active.body.seatsLeft).toBe(0);
     expect(active.body.currentTier).toBeNull();
   });
 
-  it('el mismo email reutiliza su reserva pendiente y conserva su precio al cambiar de medio de pago', async () => {
-    const first = await http.post('/api/registrations').send(buyer(1, 'mercadopago')).expect(201);
-    const second = await http.post('/api/registrations').send(buyer(1, 'transfer')).expect(201);
+  it('el mismo email reutiliza su reserva pendiente y conserva su precio', async () => {
+    const first = await http.post('/api/registrations').send(buyer(1)).expect(201);
+    const second = await http.post('/api/registrations').send(buyer(1)).expect(201);
     expect(second.body.registrationId).toBe(first.body.registrationId);
-    expect(second.body.method).toBe('transfer');
-    expect(second.body.amount).toBe(225000);
+    expect(second.body.amount).toBe(250000);
 
     const active = await http.get('/api/events/active').expect(200);
     expect(active.body.soldSeats).toBe(1);
@@ -136,36 +125,17 @@ describe('reservas (e2e, PostgreSQL real)', () => {
     expect(active.body.soldSeats).toBe(0);
   });
 
-  it('acepta un comprobante real, lo deja pendiente de revisión y bloquea un segundo intento del mismo email', async () => {
+  it('ya no acepta transferencias ni comprobantes', async () => {
+    await http.post('/api/registrations').send({ ...buyer(1), method: 'transfer' }).expect(400);
     const res = await http.post('/api/registrations').send(buyer(1)).expect(201);
-    const id = res.body.registrationId;
-
-    await http
-      .post(`/api/registrations/${id}/receipt`)
-      .attach('file', Buffer.from('esto no es una imagen'), 'comprobante.png')
-      .expect(400);
-
-    const ok = await http
-      .post(`/api/registrations/${id}/receipt`)
-      .attach('file', PNG, 'comprobante.png')
-      .expect(201);
-    expect(ok.body.status).toBe('receipt_submitted');
-
-    const again = await http.post('/api/registrations').send(buyer(1)).expect(409);
-    expect(again.body.code).toBe('ALREADY_REGISTERED');
+    await http.post(`/api/registrations/${res.body.registrationId}/receipt`).expect(404);
   });
 
-  it('no acepta comprobantes en reservas de Mercado Pago ni ids inexistentes', async () => {
-    const mp = await http.post('/api/registrations').send(buyer(1, 'mercadopago')).expect(201);
-    await http
-      .post(`/api/registrations/${mp.body.registrationId}/receipt`)
-      .attach('file', PNG, 'c.png')
-      .expect(400);
-    await http
-      .post('/api/registrations/00000000-0000-4000-8000-000000000000/receipt')
-      .attach('file', PNG, 'c.png')
-      .expect(404);
-    await http.post('/api/registrations/no-es-uuid/receipt').attach('file', PNG, 'c.png').expect(400);
+  it('bloquea un segundo intento del mismo email si ya pagó', async () => {
+    const res = await http.post('/api/registrations').send(buyer(1)).expect(201);
+    await db.update(registrations).set({ status: 'paid' }).where(eq(registrations.id, res.body.registrationId));
+    const again = await http.post('/api/registrations').send(buyer(1)).expect(409);
+    expect(again.body.code).toBe('ALREADY_REGISTERED');
   });
 
   it('guarda el lead una sola vez por email', async () => {

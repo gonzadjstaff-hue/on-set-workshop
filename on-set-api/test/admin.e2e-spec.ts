@@ -1,6 +1,3 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { StandardSchemaValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -10,18 +7,12 @@ import { events, registrations, ticketTiers } from '../src/db/schema.js';
 
 process.env.DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgres://onset:onset_dev_password@localhost:5433/onset_test';
-const receiptsDir = mkdtempSync(join(tmpdir(), 'onset-receipts-admin-'));
-process.env.RECEIPTS_DIR = receiptsDir;
 process.env.ADMIN_PASSWORD = 'contraseña-de-prueba-123';
 process.env.ADMIN_TOKEN_SECRET = 'x'.repeat(40);
 
 const { AppModule } = await import('../src/app.module.js');
 
 const db = drizzle(process.env.DATABASE_URL, { casing: 'snake_case' });
-const PNG = Buffer.concat([
-  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  Buffer.from('0000000d49484452', 'hex'),
-]);
 
 const buyer = (i: number) => ({
   firstName: 'Ana',
@@ -35,10 +26,10 @@ const buyer = (i: number) => ({
   dietary: 'Vegetariana',
   acceptTerms: true,
   acceptMarketing: true,
-  method: 'transfer' as const,
+  method: 'mercadopago' as const,
 });
 
-describe('panel de transferencias (e2e)', () => {
+describe('panel de reservas (e2e)', () => {
   let app: INestApplication;
   let http: ReturnType<typeof request>;
 
@@ -66,7 +57,6 @@ describe('panel de transferencias (e2e)', () => {
   afterAll(async () => {
     await app.close();
     await (db.$client as { end(): Promise<void> }).end();
-    rmSync(receiptsDir, { recursive: true, force: true });
   });
 
   const login = async () => {
@@ -74,11 +64,9 @@ describe('panel de transferencias (e2e)', () => {
     return `Bearer ${res.body.token as string}`;
   };
 
-  const reserveWithReceipt = async (i: number) => {
+  const reserve = async (i: number) => {
     const res = await http.post('/api/registrations').send(buyer(i)).expect(201);
-    const id = res.body.registrationId as string;
-    await http.post(`/api/registrations/${id}/receipt`).attach('file', PNG, 'c.png').expect(201);
-    return id;
+    return res.body.registrationId as string;
   };
 
   it('rechaza la contraseña incorrecta y los pedidos sin token o con token adulterado', async () => {
@@ -90,38 +78,24 @@ describe('panel de transferencias (e2e)', () => {
   });
 
   it('lista las reservas con sus datos y permite filtrar por estado', async () => {
-    const id = await reserveWithReceipt(1);
-    await http.post('/api/registrations').send(buyer(2)).expect(201);
+    const id = await reserve(1);
+    const paid = await reserve(2);
     const auth = await login();
+    await http.post(`/api/admin/registrations/${paid}/confirm`).set('Authorization', auth).expect(200);
 
     const all = await http.get('/api/admin/registrations').set('Authorization', auth).expect(200);
     expect(all.body).toHaveLength(2);
     const pending = await http
-      .get('/api/admin/registrations?status=receipt_submitted')
+      .get('/api/admin/registrations?status=pending_payment')
       .set('Authorization', auth)
       .expect(200);
     expect(pending.body).toHaveLength(1);
-    expect(pending.body[0]).toMatchObject({ id, hasReceipt: true, dietary: 'Vegetariana', price: 225000 });
+    expect(pending.body[0]).toMatchObject({ id, dietary: 'Vegetariana', price: 250000 });
     await http.get('/api/admin/registrations?status=nada').set('Authorization', auth).expect(400);
   });
 
-  it('entrega el comprobante solo con sesión y con cabeceras seguras', async () => {
-    const id = await reserveWithReceipt(1);
-    await http.get(`/api/admin/registrations/${id}/receipt`).expect(401);
-    const auth = await login();
-    const res = await http.get(`/api/admin/registrations/${id}/receipt`).set('Authorization', auth).expect(200);
-    expect(res.headers['content-type']).toContain('image/png');
-    expect(res.headers['x-content-type-options']).toBe('nosniff');
-    // Reserva sin comprobante
-    const other = await http.post('/api/registrations').send(buyer(2)).expect(201);
-    await http
-      .get(`/api/admin/registrations/${other.body.registrationId}/receipt`)
-      .set('Authorization', auth)
-      .expect(404);
-  });
-
-  it('confirma una transferencia una sola vez', async () => {
-    const id = await reserveWithReceipt(1);
+  it('confirma un pago a mano una sola vez', async () => {
+    const id = await reserve(1);
     const auth = await login();
     const ok = await http.post(`/api/admin/registrations/${id}/confirm`).set('Authorization', auth).expect(200);
     expect(ok.body).toEqual({ status: 'paid', overbooked: false });
@@ -133,8 +107,8 @@ describe('panel de transferencias (e2e)', () => {
   });
 
   it('cancelar libera el lugar y no se puede cancelar algo ya pagado', async () => {
-    const id = await reserveWithReceipt(1);
-    const paid = await reserveWithReceipt(2);
+    const id = await reserve(1);
+    const paid = await reserve(2);
     const auth = await login();
     await http.post(`/api/admin/registrations/${paid}/confirm`).set('Authorization', auth).expect(200);
     await http.post(`/api/admin/registrations/${id}/cancel`).set('Authorization', auth).expect(200);

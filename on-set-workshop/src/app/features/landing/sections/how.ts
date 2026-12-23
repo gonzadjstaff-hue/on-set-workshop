@@ -1,6 +1,5 @@
 import { Reveal } from '../../../shared/reveal';
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { WORKSHOP } from '../../../core/workshop.config';
 
 @Component({
   selector: 'app-how',
@@ -35,13 +34,12 @@ import { WORKSHOP } from '../../../core/workshop.config';
   `,
 })
 export class How {
-  private readonly hours = WORKSHOP.payment.transferConfirmationHours;
   protected readonly steps = [
     { title: 'Completá tus datos', text: 'Nombre, contacto, nivel de experiencia y la cámara que usás.' },
-    { title: 'Elegí cómo pagar', text: 'Mercado Pago con el medio que quieras, o transferencia subiendo tu comprobante.' },
+    { title: 'Pagá con Mercado Pago', text: 'Con el medio que prefieras. Tu lugar queda reservado por 60 minutos mientras pagás.' },
     {
       title: 'Recibí tu confirmación',
-      text: `Te llega un mail. Si pagás por transferencia, confirmamos tu lugar dentro de las ${this.hours} horas.`,
+      text: 'Cuando se acredita el pago, te llega un mail con tu lugar confirmado y las fechas.',
     },
   ];
 }

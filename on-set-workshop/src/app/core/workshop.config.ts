@@ -77,20 +77,8 @@ export const WORKSHOP: WorkshopConfig = {
     'Tips para trabajar con marcas',
   ],
   payment: {
-    // Pendiente: pegar acá el link de pago de Mercado Pago.
+    // Respaldo: link de pago fijo. Vacío = se usa el que genera la API para cada reserva.
     mercadoPagoUrl: '',
-    // Pendiente: datos bancarios reales (cuenta de Mercado Pago).
-    bank: {
-      holder: 'Maria Antonella Garcez',
-      bank: 'Mercado Pago',
-      alias: 'antonellagarcezph',
-      cvu: '0000003100050963781900',
-    },
-    // Descuento por transferencia (0.1 = 10%). El que cobra es el de la API: events/pricing.ts.
-    transferDiscount: 0.1,
-    receiptMaxMb: 5,
-    receiptTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-    transferConfirmationHours: 48,
   },
 };
 

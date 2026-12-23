@@ -44,9 +44,9 @@ export class Faq {
     { q: '¿Necesito experiencia previa?', a: 'No. Se admiten principiantes. El Zoom introductorio y el video previo sirven para nivelar conceptos antes de las jornadas prácticas.' },
     { q: '¿Cuántos lugares hay?', a: `${this.w.totalSeats} lugares en total, para que la práctica sea personalizada.` },
     { q: '¿Dónde es?', a: `Las jornadas presenciales son en ${this.w.city}. La dirección exacta se informa a quienes reservan su lugar.` },
-    { q: '¿Cómo puedo pagar?', a: `Con Mercado Pago (pago directo, con el medio que prefieras) o por transferencia subiendo tu comprobante, con un ${Math.round(this.w.payment.transferDiscount * 100)}% de descuento. Las transferencias se confirman dentro de las ${this.w.payment.transferConfirmationHours} horas.` },
+    { q: '¿Cómo puedo pagar?', a: 'Con Mercado Pago, con el medio que prefieras. Tu lugar se confirma cuando se acredita el pago.' },
     { q: '¿Entregan certificado?', a: 'Sí, un certificado físico de participación a nombre de cada asistente.' },
     { q: '¿Puedo arrepentirme de mi compra?', a: 'Sí. Podés ejercer tu derecho de arrepentimiento dentro del plazo que establece la ley. Más detalles en la página de arrepentimiento.' },
-    { q: '¿Qué tengo que llevar?', a: '¡Solo tu cámara, memoria y batería. Nosotros te damos libreta y lapicera!' },
+    { q: '¿Qué tengo que llevar?', a: 'Solo tu cámara, memoria y batería. ¡Nosotros nos ocupamos del resto!' },
   ];
 }

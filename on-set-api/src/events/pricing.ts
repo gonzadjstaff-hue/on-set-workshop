@@ -37,11 +37,3 @@ export function resolveSales<T extends TierLike>(
   }
   return { status: 'sold-out', seatsLeftTotal: 0 };
 }
-
-/** Descuento por pagar por transferencia. Mismo valor que `payment.transferDiscount` del front. */
-export const TRANSFER_DISCOUNT = 0.1;
-
-/** Precio a cobrar según el medio de pago: el del tramo, con descuento si es transferencia. */
-export function priceFor(tierPrice: number, method: 'mercadopago' | 'transfer'): number {
-  return method === 'transfer' ? Math.round(tierPrice * (1 - TRANSFER_DISCOUNT)) : tierPrice;
-}

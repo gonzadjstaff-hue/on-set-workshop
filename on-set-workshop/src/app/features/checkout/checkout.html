@@ -11,8 +11,8 @@
     >
       <button type="button" class="dialog__close" aria-label="Cerrar" (click)="close()">✕</button>
 
-      <p class="eyebrow">Paso {{ stepNumber() }} de 3</p>
-      <div class="progress" aria-hidden="true"><span [style.width.%]="(stepNumber() / 3) * 100"></span></div>
+      <p class="eyebrow">Paso {{ stepNumber() }} de 2</p>
+      <div class="progress" aria-hidden="true"><span [style.width.%]="(stepNumber() / 2) * 100"></span></div>
 
       @switch (step()) {
         @case ('data') {
@@ -69,93 +69,30 @@
               <input type="checkbox" formControlName="acceptMarketing" />
               <span>Quiero recibir novedades de ON SET por mail (opcional).</span>
             </label>
-            <button type="submit" class="btn btn--block">Continuar</button>
+            <button type="submit" class="btn btn--block" [disabled]="busy()">
+              {{ busy() ? 'Registrando tu reserva…' : 'Continuar al pago' }}
+            </button>
           </form>
         }
 
-        @case ('method') {
-          <h2 id="co-title">Elegí cómo pagar</h2>
-          <div class="methods">
-            <button type="button" class="method" [disabled]="busy()" (click)="choose('mercadopago')">
-              <strong>Mercado Pago</strong>
-              @if (price() !== null) { <b class="method__price">{{ fmt(price()!) }}</b> }
-              <span>Pagás ahora, en un solo pago, con el medio que prefieras. Confirmación automática.</span>
-            </button>
-            <button type="button" class="method" [disabled]="busy()" (click)="choose('transfer')">
-              <strong>Transferencia</strong>
-              @if (transferPrice() !== null) { <b class="method__price">{{ fmt(transferPrice()!) }} · {{ discountPercent }}% de descuento</b> }
-              <span>Transferís a nuestra cuenta y subís el comprobante. Confirmamos dentro de las {{ pay.transferConfirmationHours }} horas.</span>
-            </button>
-          </div>
-          @if (busy()) { <p class="muted" role="status">Registrando tu reserva…</p> }
+        @case ('pay') {
           <button type="button" class="link" (click)="back()">← Volver a mis datos</button>
-        }
-
-        @case ('mercadopago') {
-          <button type="button" class="link" (click)="back()">← Volver</button>
           <h2 id="co-title">Pagá con Mercado Pago</h2>
           <p>Tu reserva quedó registrada. Completá el pago para confirmar tu lugar y te llegará un mail de confirmación.</p>
+          @if (price() !== null) {
+            <p class="total">
+              <span>Total a pagar</span>
+              <strong>{{ fmt(price()!) }}</strong>
+            </p>
+          }
           @if (paymentUrl()) {
-            <a class="btn btn--block" [href]="paymentUrl()">Ir a Mercado Pago</a>
+            <a class="btn btn--block pay__go" [href]="paymentUrl()">Ir a Mercado Pago</a>
             <p class="muted">Vas a pagar en el sitio de Mercado Pago y después volvés acá. Tu lugar queda reservado por 60 minutos.</p>
           } @else {
             <p class="notice">Link de pago pendiente de configurar (<code>payment.mercadoPagoUrl</code>).</p>
           }
         }
 
-        @case ('transfer') {
-          <button type="button" class="link" (click)="back()">← Volver</button>
-          <h2 id="co-title">Transferencia</h2>
-          <p>Transferí el importe a esta cuenta y subí tu comprobante.</p>
-          @if (price() !== null) {
-            <p class="total">
-              <span>Importe a transferir</span>
-              <strong>{{ fmt(price()!) }}</strong>
-              <small>Incluye el {{ discountPercent }}% de descuento por transferencia.</small>
-            </p>
-          }
-          <dl class="bank">
-            @for (r of [
-              { l: 'Titular', v: pay.bank.holder, copy: false },
-              { l: 'Banco', v: pay.bank.bank, copy: false },
-              { l: 'Alias', v: pay.bank.alias, copy: true },
-              { l: 'CVU', v: pay.bank.cvu, copy: true }
-            ]; track r.l) {
-              <div>
-                <dt>{{ r.l }}</dt>
-                <dd>
-                  {{ r.v }}
-                  @if (r.copy) {
-                    <button type="button" class="link" (click)="copy(r.l, r.v)">{{ copied() === r.l ? 'Copiado' : 'Copiar' }}</button>
-                  }
-                </dd>
-              </div>
-            }
-          </dl>
-          <p class="upload__title">Subí tu comprobante</p>
-          <div class="upload">
-            <label class="upload__btn">
-              <span aria-hidden="true">📁</span> Elegir archivo
-              <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" (change)="onFile($event)" />
-            </label>
-            <label class="upload__btn">
-              <span aria-hidden="true">📷</span> Sacar foto
-              <input type="file" accept="image/*" capture="environment" (change)="onFile($event)" />
-            </label>
-          </div>
-          <p class="upload__hint">
-            @if (file(); as f) { <strong>✔ {{ f.name }}</strong> } @else { Imagen o PDF, hasta {{ pay.receiptMaxMb }} MB. }
-          </p>
-          <button type="button" class="btn btn--block" [disabled]="busy() || !file()" (click)="sendReceipt()">
-            {{ busy() ? 'Enviando…' : 'Enviar comprobante' }}
-          </button>
-        }
-
-        @case ('done') {
-          <h2 id="co-title">¡Recibimos tu comprobante!</h2>
-          <p>Te enviamos un mail. Confirmamos tu lugar dentro de las {{ pay.transferConfirmationHours }} horas.</p>
-          <button type="button" class="btn btn--block" (click)="close()">Cerrar</button>
-        }
       }
 
       @if (error()) { <p class="err" role="alert">{{ error() }}</p> }

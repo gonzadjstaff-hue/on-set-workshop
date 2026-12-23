@@ -13,30 +13,11 @@ textarea { resize: vertical; }
 .check { display: flex; gap: 0.6rem; align-items: flex-start; font-weight: 400; font-size: 0.88rem; }
 .check input { margin-top: 0.25rem; accent-color: var(--red); }
 .err { color: var(--red); font-size: 0.85rem; font-weight: 500; margin: 0; }
-.methods { display: grid; gap: 0.9rem; margin: 1rem 0; }
-.method { display: grid; gap: 0.35rem; padding: 1.2rem; text-align: left; font: inherit; color: var(--ink); background: var(--white); border: 2px solid var(--ink); border-radius: var(--radius); cursor: pointer; }
-.method:hover:not(:disabled) { background: var(--cream); border-color: var(--red); }
-.method strong { font-family: var(--font-display); font-size: 1.15rem; text-transform: uppercase; }
-.method__price { font-size: 1.05rem; color: var(--red); }
 .total { display: grid; gap: 0.2rem; margin: 1rem 0 0; padding: 1rem; border: 2px solid var(--red); border-radius: var(--radius); }
 .total span { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
 .total strong { font-family: var(--font-display); font-size: 2rem; }
-.total small { font-size: 0.85rem; }
 .link { padding: 0; border: 0; background: none; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--red); text-decoration: underline; cursor: pointer; }
-.bank { display: grid; gap: 0.6rem; margin: 1rem 0; padding: 1rem; background: var(--cream); border-radius: var(--radius); }
-.bank dt { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.bank dd { margin: 0; font-weight: 600; word-break: break-all; }
-.upload__title { margin: 1rem 0 0.5rem; font-weight: 700; }
-.upload { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
-.upload__btn {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
-  min-height: 5.5rem; padding: 0.8rem; border: 2px dashed var(--red); border-radius: var(--radius);
-  background: var(--cream); font-weight: 700; text-align: center; cursor: pointer;
-}
-.upload__btn span { font-size: 1.6rem; line-height: 1; }
-.upload__btn:hover, .upload__btn:focus-within { background: var(--white); border-style: solid; }
-.upload__btn input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-.upload__hint { margin: 0.6rem 0 1rem; font-size: 0.9rem; color: var(--muted); }
+.pay__go { margin-top: 1rem; }
 .notice { padding: 0.8rem; background: var(--cream); border-radius: 6px; font-size: 0.9rem; }
 @media (min-width: 560px) {
   .dialog { padding: 2.2rem; }

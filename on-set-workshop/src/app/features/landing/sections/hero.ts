@@ -63,7 +63,7 @@ import { Countdown } from '../../../shared/countdown';
           }
           <div class="cta-row">
             <app-cta />
-            <p class="micro">Pagás con Mercado Pago o transferencia</p>
+            <p class="micro">Pagás con Mercado Pago</p>
           </div>
       </div>
     </section>

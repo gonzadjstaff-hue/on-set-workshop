@@ -14,14 +14,7 @@ export const envSchema = z.object({
   API_PUBLIC_URL: z.string().default(''),
   /** Render la completa solo. */
   RENDER_EXTERNAL_URL: z.string().default(''),
-  RECEIPTS_DIR: z.string().default('storage/receipts'),
-  /** URL del proyecto de Supabase. Vacía = los comprobantes se guardan en disco (RECEIPTS_DIR). */
-  SUPABASE_URL: z.string().default(''),
-  /** Clave secreta (sb_secret_... o service_role). Solo del lado del servidor. */
-  SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
-  /** Bucket privado de Storage donde se guardan los comprobantes. */
-  SUPABASE_RECEIPTS_BUCKET: z.string().default('receipts'),
-  /** Contraseña del panel de transferencias. Vacía = panel deshabilitado. */
+  /** Contraseña del panel de reservas. Vacía = panel deshabilitado. */
   ADMIN_PASSWORD: z.string().default(''),
   /** Firma de los tokens del panel (mínimo 32 caracteres). */
   ADMIN_TOKEN_SECRET: z.string().default(''),
@@ -30,9 +23,8 @@ export const envSchema = z.object({
   MAIL_FROM_NAME: z.string().default('ON SET'),
   /** Debe ser un remitente verificado en Brevo. */
   MAIL_FROM_EMAIL: z.string().default(''),
-  /** Quién recibe el aviso de cada comprobante nuevo (vacío = sin aviso). */
+  /** Quién recibe los avisos internos: pagos a revisar y arrepentimientos (vacío = sin aviso). */
   ADMIN_NOTIFY_EMAIL: z.string().default(''),
-  TRANSFER_HOLD_HOURS: z.coerce.number().positive().default(48),
   MERCADOPAGO_HOLD_MINUTES: z.coerce.number().positive().default(60),
 });
 

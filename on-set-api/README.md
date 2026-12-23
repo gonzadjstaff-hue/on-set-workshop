@@ -20,15 +20,13 @@ npm run start:dev             # http://localhost:3000/api
 | GET | `/events/active` | Edición abierta, tramos, lugares vendidos y tramo vigente |
 | POST | `/leads` | Guarda un contacto (una fila por email y edición) |
 | POST | `/registrations` | Reserva un lugar. El precio lo decide el servidor |
-| POST | `/registrations/:id/receipt` | Sube el comprobante de una transferencia (multipart, campo `file`) |
 
 ## Reglas de negocio
 
 - Las reservas de una edición se serializan con un bloqueo de fila dentro de una transacción: nunca se vende más del cupo.
-- Una reserva pendiente retiene el lugar (`TRANSFER_HOLD_HOURS` / `MERCADOPAGO_HOLD_MINUTES`); vencida, lo libera.
-- Comprobante enviado o pago confirmado retienen el lugar hasta que se revisen.
-- Un mismo email reutiliza su reserva pendiente (conserva tramo y precio); si ya envió comprobante o pagó, responde `409 ALREADY_REGISTERED`.
-- Los comprobantes se validan por contenido real (JPG, PNG, WEBP o PDF, hasta 5 MB), no por nombre ni `Content-Type`.
+- Una reserva pendiente retiene el lugar (`MERCADOPAGO_HOLD_MINUTES`); vencida, lo libera.
+- El único medio de pago es Mercado Pago. Un pago confirmado retiene el lugar.
+- Un mismo email reutiliza su reserva pendiente (conserva tramo y precio); si ya pagó, responde `409 ALREADY_REGISTERED`.
 
 ## Pruebas
 
@@ -46,4 +44,4 @@ DATABASE_URL=postgres://onset:onset_dev_password@localhost:5433/onset_test npx d
 
 ## Pendiente
 
-Mails de confirmación, webhook de Mercado Pago, panel para confirmar transferencias, espejo en Google Sheets, login con Google y almacenamiento de comprobantes en S3/R2 (hoy en disco local, `storage/`).
+Espejo en Google Sheets y login con Google.

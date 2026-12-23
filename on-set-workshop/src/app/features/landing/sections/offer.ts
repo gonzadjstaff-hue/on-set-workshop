@@ -51,7 +51,7 @@ import { Countdown } from '../../../shared/countdown';
             }
           }
           <app-cta label="Quiero mi lugar" [block]="true" />
-          <p class="micro">Mercado Pago (pago directo) o transferencia con comprobante.</p>
+          <p class="micro">Pagás con Mercado Pago, con el medio que prefieras.</p>
         </div>
       </div>
     </section>

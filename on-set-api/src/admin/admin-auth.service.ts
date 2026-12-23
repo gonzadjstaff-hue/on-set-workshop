@@ -8,7 +8,7 @@ const TOKEN_TTL_MS = 12 * 3_600_000;
 const sha256 = (s: string) => createHash('sha256').update(s).digest();
 
 /**
- * Acceso del panel de transferencias: una sola contraseña (ADMIN_PASSWORD) y un token firmado
+ * Acceso del panel de reservas: una sola contraseña (ADMIN_PASSWORD) y un token firmado
  * con vencimiento. Sin ADMIN_PASSWORD el panel queda deshabilitado (todo da 401).
  * Si más adelante hay varios usuarios o roles, se reemplaza por @nestjs/authentication.
  */
@@ -22,7 +22,7 @@ export class AdminAuthService {
     this.password = config.get('ADMIN_PASSWORD', { infer: true });
     const secret = config.get('ADMIN_TOKEN_SECRET', { infer: true });
     if (!this.password) {
-      this.logger.warn('ADMIN_PASSWORD vacío: el panel de transferencias está deshabilitado.');
+      this.logger.warn('ADMIN_PASSWORD vacío: el panel de reservas está deshabilitado.');
     }
     if (this.password && secret.length < 32) {
       // Sin secreto fijo, los tokens dejan de valer al reiniciar. En producción se define en el .env.

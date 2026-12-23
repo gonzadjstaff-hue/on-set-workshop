@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { RegistrationError, type RegistrationErrorCode } from '../domain/errors';
-import { Availability, BuyerData, Lead, PaymentMethod, RegistrationResult, WithdrawalRequest } from '../domain/models';
+import { Availability, BuyerData, Lead, RegistrationResult, WithdrawalRequest } from '../domain/models';
 import { WorkshopRepository } from '../domain/workshop.repository';
 
 /** URL base de la API. En producción se sobreescribe con el dominio real del backend. */
@@ -10,7 +10,7 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   factory: () => 'https://on-set-workshop.onrender.com/api',
 });
 
-const KNOWN_CODES: RegistrationErrorCode[] = ['SOLD_OUT', 'ALREADY_REGISTERED', 'NOT_PENDING'];
+const KNOWN_CODES: RegistrationErrorCode[] = ['SOLD_OUT', 'ALREADY_REGISTERED'];
 
 @Injectable()
 export class HttpWorkshopRepository extends WorkshopRepository {
@@ -26,7 +26,7 @@ export class HttpWorkshopRepository extends WorkshopRepository {
     await firstValueFrom(this.http.post<void>(`${this.base}/leads`, lead));
   }
 
-  async createRegistration(buyer: BuyerData, method: PaymentMethod): Promise<RegistrationResult> {
+  async createRegistration(buyer: BuyerData): Promise<RegistrationResult> {
     try {
       const res = await firstValueFrom(
         this.http.post<{ registrationId: string; amount: number; paymentUrl: string | null }>(
@@ -43,21 +43,11 @@ export class HttpWorkshopRepository extends WorkshopRepository {
             dietary: buyer.dietary,
             acceptTerms: buyer.acceptTerms,
             acceptMarketing: buyer.acceptMarketing,
-            method,
+            method: 'mercadopago',
           },
         ),
       );
       return { registrationId: res.registrationId, amount: res.amount, paymentUrl: res.paymentUrl };
-    } catch (error) {
-      throw this.toDomainError(error);
-    }
-  }
-
-  async uploadReceipt(registrationId: string, file: File): Promise<void> {
-    const form = new FormData();
-    form.append('file', file);
-    try {
-      await firstValueFrom(this.http.post(`${this.base}/registrations/${registrationId}/receipt`, form));
     } catch (error) {
       throw this.toDomainError(error);
     }

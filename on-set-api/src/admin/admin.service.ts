@@ -5,7 +5,6 @@ import type { Database } from '../db/database.js';
 import { events, registrations } from '../db/schema.js';
 import { MailService } from '../mail/mail.service.js';
 import { paymentConfirmedMail } from '../mail/mail.templates.js';
-import { ReceiptStorage } from '../storage/receipt-storage.js';
 
 type Status = (typeof registrations.$inferSelect)['status'];
 
@@ -13,7 +12,6 @@ type Status = (typeof registrations.$inferSelect)['status'];
 export class AdminService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
-    private readonly storage: ReceiptStorage,
     private readonly mail: MailService,
   ) {}
 
@@ -37,23 +35,10 @@ export class AdminService {
       experience: r.experience,
       camera: r.camera,
       dietary: r.dietary,
-      hasReceipt: r.receiptKey !== null,
-      receiptSubmittedAt: r.receiptSubmittedAt?.toISOString() ?? null,
       paidAt: r.paidAt?.toISOString() ?? null,
       holdExpiresAt: r.holdExpiresAt.toISOString(),
       createdAt: r.createdAt.toISOString(),
     }));
-  }
-
-  async receipt(id: string) {
-    const [r] = await this.db
-      .select({ key: registrations.receiptKey })
-      .from(registrations)
-      .where(eq(registrations.id, id));
-    if (!r?.key) throw new NotFoundException('Esta reserva no tiene comprobante.');
-    const file = await this.storage.read(r.key);
-    if (!file) throw new NotFoundException('No se encontró el archivo del comprobante.');
-    return file;
   }
 
   /** Marca la reserva como pagada y avisa al comprador. Responde si se superó el cupo. */
@@ -75,7 +60,7 @@ export class AdminService {
     return { status: row.status, overbooked: (paid?.n ?? 0) > (event?.totalSeats ?? Infinity) };
   }
 
-  /** Cancela (comprobante inválido, desiste, etc.). Libera el lugar. No envía mail. */
+  /** Cancela una reserva sin pagar. Libera el lugar. No envía mail. */
   async cancel(id: string) {
     const [row] = await this.db
       .update(registrations)

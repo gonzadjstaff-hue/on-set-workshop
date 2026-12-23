@@ -1,6 +1,5 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import type { Response } from 'express';
 import { z } from 'zod';
 import { AdminAuthService } from './admin-auth.service.js';
 import { AdminGuard } from './admin.guard.js';
@@ -30,19 +29,6 @@ export class AdminController {
   @UseGuards(AdminGuard)
   list(@Query({ schema: listSchema }) query: z.infer<typeof listSchema>) {
     return this.admin.list(query.status);
-  }
-
-  @Get('registrations/:id/receipt')
-  @UseGuards(AdminGuard)
-  async receipt(@Param('id', { schema: idSchema }) id: string, @Res() res: Response) {
-    const file = await this.admin.receipt(id);
-    res.setHeader('Content-Type', file.mime);
-    res.setHeader('Content-Disposition', 'inline');
-    // El archivo es contenido subido por un tercero: que el navegador nunca lo interprete como página.
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'");
-    res.setHeader('Cache-Control', 'private, no-store');
-    res.send(file.buffer);
   }
 
   @Post('registrations/:id/confirm')
