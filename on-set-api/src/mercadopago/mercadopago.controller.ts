@@ -27,12 +27,18 @@ export class MercadoPagoController {
     @Headers('x-signature') signature: string | undefined,
     @Headers('x-request-id') requestId: string | undefined,
   ) {
+    const secret = this.config.get('MERCADOPAGO_WEBHOOK_SECRET', { infer: true });
     const ok = verifyMercadoPagoSignature({
-      secret: this.config.get('MERCADOPAGO_WEBHOOK_SECRET', { infer: true }),
+      secret,
       signatureHeader: signature,
       requestId,
       dataId,
     });
+    // Sin la clave ni la firma: solo lo necesario para saber por qué se rechaza un aviso.
+    this.logger.log(
+      `Aviso recibido: type=${type ?? '-'} data.id=${dataId ?? '-'} firma=${signature ? 'presente' : 'ausente'} ` +
+        `clave=${secret ? 'configurada' : 'vacía'} resultado=${ok ? 'aceptado' : 'rechazado'}`,
+    );
     if (!ok) throw new UnauthorizedException('Firma inválida.');
 
     if (type !== 'payment' || !dataId) return { received: true };
