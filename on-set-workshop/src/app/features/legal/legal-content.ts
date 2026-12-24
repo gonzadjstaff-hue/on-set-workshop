@@ -32,7 +32,7 @@ export const TERMS: LegalPage = {
     p('Los contenidos, videos, presentaciones y materiales educativos proporcionados durante el workshop son de uso personal e intransferible.'),
     p('Queda prohibida su reproducción, distribución, divulgación, comercialización o reventa, total o parcial, sin autorización previa de la organización.'),
     p('Se permite compartir fragmentos breves de la experiencia en redes sociales, siempre que no impliquen la divulgación sustancial del contenido educativo.'),
-    p('Las fotografías realizadas por los participantes durante las jornadas prácticas podrán ser editadas y utilizadas libremente en sus porfolios profesionales, redes sociales y materiales de autopromoción, siempre que se respeten la imagen, la integridad y la dignidad de las personas fotografiadas.'),
+    p('Las fotografías realizadas por los participantes durante las jornadas prácticas podrán ser editadas y utilizadas libremente en sus portfolios profesionales, redes sociales y materiales de autopromoción, siempre que se respeten la imagen, la integridad y la dignidad de las personas fotografiadas.'),
     p('No se permitirá la manipulación o utilización de dichas imágenes de manera denigrante, ofensiva ni en contextos que desvirtúen la naturaleza de la producción fotográfica realizada.'),
     h2('3. Cambios y cancelaciones'),
     p('La organización podrá realizar modificaciones en los horarios, locaciones o actividades programadas por cuestiones climáticas, operativas o de fuerza mayor, procurando preservar la calidad y el contenido de la experiencia.'),
@@ -66,6 +66,7 @@ export const PRIVACY: LegalPage = {
       'Comprobante de pago.',
     ),
     p('Los datos solicitados en el formulario de inscripción son necesarios para gestionar la participación en el workshop y organizar adecuadamente la experiencia.'),
+    p('Este sitio utiliza Google Analytics para obtener estadísticas de uso, como páginas visitadas, tipo de dispositivo y origen de la visita. Para ello puede utilizar cookies. Estos datos se usan únicamente con fines estadísticos. A través de Google Analytics no se recopilan la edad, datos sensibles ni la información cargada en el formulario de inscripción.'),
     h2('2. Finalidad del tratamiento de los datos'),
     p('La información proporcionada será utilizada para:'),
     ul(

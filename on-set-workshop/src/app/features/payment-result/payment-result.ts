@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
+import { AnalyticsService } from '../../core/analytics.service';
+import { PaymentReferenceService } from '../../core/payment-reference.service';
 import { Brand } from '../../shared/brand';
 
 type Estado = 'ok' | 'pendiente' | 'error';
@@ -42,6 +44,9 @@ const MENSAJES: Record<Estado, { titulo: string; lineas: string[] }> = {
         @for (l of msg().lineas; track l) {
           <p class="lead">{{ l }}</p>
         }
+        @if (operacion(); as numero) {
+          <p>Número de operación de Mercado Pago: <strong>{{ numero }}</strong></p>
+        }
         <div class="pay__actions">
           @if (estado() === 'error') {
             <a class="btn" routerLink="/" fragment="reservar">Volver a intentar</a>
@@ -68,5 +73,10 @@ export class PaymentResult {
     ),
     { initialValue: 'error' as Estado },
   );
+  protected readonly operacion = inject(PaymentReferenceService).number;
   protected readonly msg = computed(() => MENSAJES[this.estado()]);
+
+  constructor() {
+    inject(AnalyticsService).track(`pago_${this.estado()}`);
+  }
 }

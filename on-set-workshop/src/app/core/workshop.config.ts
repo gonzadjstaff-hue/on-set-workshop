@@ -11,7 +11,7 @@ export const WORKSHOP: WorkshopConfig = {
     kicker: 'Workshop presencial de fotografía',
     titleLead: 'Creá fotos',
     titleAccent: 'que vendan.',
-    subtitle: 'Aprendé a trabajar con marcas y potenciá tu porfolio.',
+    subtitle: 'Aprendé a trabajar con marcas y potenciá tu portfolio.',
   },
   city: 'CABA',
   // WhatsApp de consultas: código de país y de área, sin "+" ni espacios (ej. 5491123456789). Vacío = sin botón.
@@ -19,7 +19,7 @@ export const WORKSHOP: WorkshopConfig = {
   totalSeats: 12,
   salesOpensAt: '2026-12-21T00:00:00-03:00',
   tiers: [
-    { id: 'presale', label: 'Preventa', price: 280000, seats: 5, endsAt: '2026-12-31T18:00:00-03:00' },
+    { id: 'presale', label: 'Preventa', price: 280000, seats: 5, endsAt: '2027-01-01T00:00:00-03:00' },
     { id: 'regular', label: 'Inversión', price: 380000, seats: 7 },
   ],
   days: [

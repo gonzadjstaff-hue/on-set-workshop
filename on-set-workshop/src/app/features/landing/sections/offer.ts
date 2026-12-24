@@ -40,7 +40,7 @@ import { Countdown } from '../../../shared/countdown';
               }
               <p class="offer__seats">
                 @if (state.tier.id === 'presale') {
-                  Quedan <strong>{{ state.seatsLeftInTier }}</strong> de {{ presaleSeats }} lugares con precio de preventa.
+                  Quedan <strong>{{ state.seatsLeftInTier }}</strong>{{ state.seatsLeftInTier < presaleSeats ? ' de ' + presaleSeats : '' }} lugares con precio de preventa.
                 } @else {
                   Quedan <strong>{{ state.seatsLeftTotal }}</strong> de {{ w.totalSeats }} lugares.
                 }
@@ -127,7 +127,7 @@ export class Offer {
   protected readonly includes = [
     'Zoom introductorio y dos jornadas presenciales',
     'Producción de moda en exteriores y en estudio',
-    'Fotografías propias para tu porfolio',
+    'Fotografías propias para tu portfolio',
     'Video previo sobre manejo manual y triángulo de exposición',
     'Certificado de participación',
     'Coffee break con refrigerio en la jornada de estudio',

@@ -52,7 +52,7 @@ export class Audience {
     'Querés organizar tus propias producciones de moda',
     'Estás empezando: se admiten principiantes',
     'Ya tenés experiencia, pero querés subir el nivel',
-    'Querés fotos propias para potenciar tu porfolio',
+    'Querés fotos propias para potenciar tu portfolio',
   ];
   protected readonly no = [
     'Buscás una promesa de ingresos garantizados',

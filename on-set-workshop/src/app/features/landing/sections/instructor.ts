@@ -37,7 +37,7 @@ import { PHOTOS } from '../../../core/workshop.config';
           <p>
             <strong>
               Me hubiera encantado asistir a un workshop en el que pudiera utilizar libremente las fotografías que
-              realizara para potenciar mi porfolio, promocionarme y conseguir nuevos clientes. Por eso decidí crear
+              realizara para potenciar mi portfolio, promocionarme y conseguir nuevos clientes. Por eso decidí crear
               esa experiencia.
             </strong>
           </p>

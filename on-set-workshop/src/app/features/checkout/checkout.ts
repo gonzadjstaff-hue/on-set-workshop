@@ -13,6 +13,7 @@ import {
 import { DOCUMENT } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AnalyticsService } from '../../core/analytics.service';
 import { WORKSHOP } from '../../core/workshop.config';
 import { SalesService } from '../../core/sales.service';
 import { BuyerData } from '../../domain/models';
@@ -34,6 +35,7 @@ export class Checkout {
   private readonly service = inject(CheckoutService);
   private readonly repository = inject(WorkshopRepository);
   private readonly sales = inject(SalesService);
+  private readonly analytics = inject(AnalyticsService);
   private readonly document = inject(DOCUMENT);
   private readonly fb = inject(FormBuilder).nonNullable;
 
@@ -109,6 +111,7 @@ export class Checkout {
       this.amount.set(result.amount ?? null);
       if (result.paymentUrl) this.paymentUrl.set(result.paymentUrl);
       this.step.set('pay');
+      this.analytics.track('reserva_creada');
     } catch (e) {
       this.error.set(this.messageFor(e));
     } finally {
@@ -118,6 +121,10 @@ export class Checkout {
 
   private messageFor(e: unknown): string {
     return REGISTRATION_ERROR_MESSAGES[e instanceof RegistrationError ? e.code : 'UNKNOWN'];
+  }
+
+  protected goToPayment(): void {
+    this.analytics.track('ir_a_mercado_pago');
   }
 
   protected back(): void {

@@ -43,6 +43,6 @@ export class Pitch {
     'Aprendizaje práctico en exteriores y estudio.',
     'Tips para trabajar con marcas.',
     'Técnicas de producción, iluminación y edición.',
-    'Fotografías propias para potenciar tu portafolio.',
+    'Fotografías propias para potenciar tu portfolio.',
   ];
 }

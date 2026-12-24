@@ -86,7 +86,7 @@
             </p>
           }
           @if (paymentUrl()) {
-            <a class="btn btn--block pay__go" [href]="paymentUrl()">Ir a Mercado Pago</a>
+            <a class="btn btn--block pay__go" [href]="paymentUrl()" (click)="goToPayment()">Ir a Mercado Pago</a>
             <p class="muted">Vas a pagar en el sitio de Mercado Pago y después volvés acá. Tu lugar queda reservado por 20 minutos.</p>
           } @else {
             <p class="notice">Link de pago pendiente de configurar (<code>payment.mercadoPagoUrl</code>).</p>
