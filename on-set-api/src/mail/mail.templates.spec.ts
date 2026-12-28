@@ -10,6 +10,14 @@ describe('plantillas de mail', () => {
     expect(m.text).toContain('250.000');
   });
 
+  it('el pago confirmado incluye los términos aceptados y el contacto', () => {
+    const m = paymentConfirmedMail(buyer, 'ON SET');
+    for (const url of ['https://on-set-workshop.web.app/terminos', 'https://wa.me/5491161462330']) {
+      expect(m.html).toContain(`href="${url}"`);
+      expect(m.text).toContain(url);
+    }
+  });
+
   it('escapan el HTML que escribe el comprador', () => {
     const m = paymentConfirmedMail({ ...buyer, firstName: '<script>alert(1)</script>' }, 'ON SET');
     expect(m.html).not.toContain('<script>');

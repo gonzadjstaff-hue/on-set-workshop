@@ -15,6 +15,9 @@ export interface MailRow {
   value: string;
 }
 
+/** Tramo de un párrafo: texto plano o enlace. */
+export type MailInline = string | { label: string; href: string };
+
 export interface MailLayoutOptions {
   /** Texto que se ve como vista previa en la bandeja de entrada. */
   preheader: string;
@@ -27,6 +30,8 @@ export interface MailLayoutOptions {
   rows?: MailRow[];
   /** Cierre en cursiva debajo del contenido. */
   note?: string;
+  /** Párrafos finales que admiten enlaces. */
+  footer?: MailInline[][];
 }
 
 /** Plantilla común de todos los mails: cabecera roja, tarjeta clara, pie oscuro. */
@@ -52,6 +57,16 @@ export function renderMail(o: MailLayoutOptions): string {
     ? `<p style="margin:20px 0 0;font-family:${BODY};font-size:14px;line-height:1.6;color:#6B6558;">${esc(o.note)}</p>`
     : '';
 
+  const footer = (o.footer ?? [])
+    .map((parts, i) => {
+      const content = parts
+        .map((x) => (typeof x === 'string' ? esc(x) : `<a href="${esc(x.href)}" style="color:${RED};font-weight:600;">${esc(x.label)}</a>`))
+        .join('');
+      const top = i === 0 ? 'margin:20px 0 0;padding-top:20px;border-top:1px solid #DDD5C5;' : 'margin:10px 0 0;';
+      return `<p style="${top}font-family:${BODY};font-size:14px;line-height:1.6;color:#6B6558;">${content}</p>`;
+    })
+    .join('');
+
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -75,6 +90,7 @@ export function renderMail(o: MailLayoutOptions): string {
         ${paragraphs}
         ${rows}
         ${note}
+        ${footer}
       </td></tr>
       <tr><td bgcolor="${INK}" style="background:${INK};border-radius:0 0 12px 12px;padding:22px 32px;">
         <div style="font-family:${DISPLAY};font-size:14px;letter-spacing:1px;color:#FFFFFF;">ON SET</div>

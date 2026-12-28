@@ -1,5 +1,5 @@
 import type { RegistrationRow } from '../db/schema.js';
-import { renderMail } from './mail.layout.js';
+import { renderMail, type MailInline } from './mail.layout.js';
 
 export interface MailMessage {
   to: string;
@@ -21,6 +21,22 @@ const SCHEDULE = [
   { label: 'Dom 14/03 · 11:00 a 17:00', value: 'Estudio en Estudio Fan, con coffee break' },
 ];
 
+const TERMS_URL = 'https://on-set-workshop.web.app/terminos';
+/** El mismo WhatsApp de consultas de la página (workshop.config.ts). */
+const WHATSAPP_URL = 'https://wa.me/5491161462330';
+
+/** Constancia de los términos que la persona aceptó al inscribirse. */
+const TERMS_NOTICE: MailInline[][] = [
+  [
+    'Te compartimos los ',
+    { label: 'términos y condiciones', href: TERMS_URL },
+    ' que aceptaste al inscribirte, que incluyen la autorización de uso de imagen.',
+  ],
+  ['Ante cualquier duda o inconveniente, ', { label: 'escribinos por WhatsApp', href: WHATSAPP_URL }, ' y te ayudamos.'],
+];
+
+const inlineText = (parts: MailInline[]) => parts.map((x) => (typeof x === 'string' ? x : `${x.label} (${x.href})`)).join('');
+
 /** Al comprador: pago confirmado. (Se dispara al confirmar en el panel o por el webhook.) */
 export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
   const name = clean(r.firstName);
@@ -33,7 +49,7 @@ export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
   return {
     to: r.email,
     subject: `Lugar confirmado · ${eventName}`,
-    text: [...paragraphs, '', ...SCHEDULE.map((x) => `${x.label}: ${x.value}`), '', note, '', 'ON SET · by Antonella Garcez'].join('\n'),
+    text: [...paragraphs, '', ...SCHEDULE.map((x) => `${x.label}: ${x.value}`), '', note, '', ...TERMS_NOTICE.map(inlineText), '', 'ON SET · by Antonella Garcez'].join('\n'),
     html: renderMail({
       preheader: 'Tu lugar está confirmado. Guardá las fechas.',
       eyebrow: 'Lugar confirmado',
@@ -41,6 +57,7 @@ export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
       paragraphs,
       rows: [...SCHEDULE, { label: 'Pago confirmado', value: pesos(r.price) }],
       note,
+      footer: TERMS_NOTICE,
     }),
   };
 }
