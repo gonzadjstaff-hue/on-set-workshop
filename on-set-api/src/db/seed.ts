@@ -28,7 +28,7 @@ await db
       price: 280000,
       seats: 5,
       position: 1,
-      endsAt: new Date('2026-12-31T18:00:00-03:00'),
+      endsAt: new Date('2027-01-01T00:00:00-03:00'),
     },
     { eventId: event.id, code: 'regular', label: 'Inversión', price: 380000, seats: 7, position: 2 },
   ])
