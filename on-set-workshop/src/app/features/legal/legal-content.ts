@@ -1,3 +1,5 @@
+import { metaPixelEnabled } from '../../core/tracking.config';
+
 /**
  * Textos legales (borradores acordados con Antonella; pendientes de revisión legal profesional).
  * Quedaron afuera, a propósito, los pasajes sobre seña y saldo: la seña todavía no está implementada.
@@ -67,6 +69,11 @@ export const PRIVACY: LegalPage = {
     ),
     p('Los datos solicitados en el formulario de inscripción son necesarios para gestionar la participación en el workshop y organizar adecuadamente la experiencia.'),
     p('Este sitio utiliza Google Analytics para obtener estadísticas de uso, como páginas visitadas, tipo de dispositivo y origen de la visita. Para ello puede utilizar cookies. Estos datos se usan únicamente con fines estadísticos. A través de Google Analytics no se recopilan la edad, datos sensibles ni la información cargada en el formulario de inscripción.'),
+    ...(metaPixelEnabled()
+      ? [
+          p('Este sitio utiliza el píxel de Meta (Facebook e Instagram) para medir los resultados de la publicidad y mostrar anuncios a personas que puedan estar interesadas. Para ello, Meta puede utilizar cookies y recibir información sobre la visita, como las páginas vistas, la apertura del formulario, la reserva y el pago, incluido el importe. No se le envían el nombre, el correo, el teléfono, la edad ni las demás respuestas cargadas en el formulario.'),
+        ]
+      : []),
     h2('2. Finalidad del tratamiento de los datos'),
     p('La información proporcionada será utilizada para:'),
     ul(

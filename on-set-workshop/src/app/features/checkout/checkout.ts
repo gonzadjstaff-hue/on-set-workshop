@@ -111,7 +111,7 @@ export class Checkout {
       this.amount.set(result.amount ?? null);
       if (result.paymentUrl) this.paymentUrl.set(result.paymentUrl);
       this.step.set('pay');
-      this.analytics.track('reserva_creada');
+      this.analytics.track('reserva_creada', result.amount);
     } catch (e) {
       this.error.set(this.messageFor(e));
     } finally {
