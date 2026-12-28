@@ -192,4 +192,57 @@ describe('Mercado Pago (e2e, Mercado Pago simulado)', () => {
     const res = await http.post('/api/webhooks/mercadopago?data.id=777&type=payment').set(signed('777')).expect(200);
     expect(res.body.outcome).toBe('unknown-registration');
   });
+
+  describe('retomar el pago', () => {
+    const resume = (id: string) => http.post(`/api/registrations/${id}/resume`);
+    const expire = (id: string) =>
+      db.update(registrations).set({ holdExpiresAt: new Date(Date.now() - 60_000) }).where(eq(registrations.id, id));
+
+    it('vuelve a reservar el lugar y crea un pago nuevo para la misma reserva', async () => {
+      const r = await reserve();
+      await expire(r.registrationId);
+      preferenceBody = undefined;
+      const res = await resume(r.registrationId).expect(200);
+      expect(res.body).toEqual({ amount: 350000, priceChanged: false, paymentUrl: r.paymentUrl });
+      expect(preferenceBody).toMatchObject({ external_reference: r.registrationId, items: [{ unit_price: 350000 }] });
+      const row = await statusOf(r.registrationId);
+      expect(row.holdExpiresAt.getTime()).toBeGreaterThan(Date.now());
+      expect(await db.select().from(registrations)).toHaveLength(1);
+
+      payments['901'] = { id: 901, status: 'approved', external_reference: r.registrationId, transaction_amount: 350000, currency_id: 'ARS' };
+      await http.post('/api/webhooks/mercadopago?data.id=901&type=payment').set(signed('901')).expect(200);
+      expect((await statusOf(r.registrationId)).status).toBe('paid');
+    });
+
+    it('si el lugar venció, cobra el precio vigente y lo avisa', async () => {
+      const r = await reserve();
+      await db.update(ticketTiers).set({ price: 400000 });
+      await expire(r.registrationId);
+      const res = await resume(r.registrationId).expect(200);
+      expect(res.body).toMatchObject({ amount: 400000, priceChanged: true });
+      expect(preferenceBody).toMatchObject({ items: [{ unit_price: 400000 }] });
+      expect((await statusOf(r.registrationId)).price).toBe(400000);
+    });
+
+    it('no permite pagar dos veces ni retomar reservas pagadas, canceladas o inexistentes', async () => {
+      const r = await reserve();
+      payments['902'] = { id: 902, status: 'in_process', external_reference: r.registrationId, transaction_amount: 350000, currency_id: 'ARS' };
+      expect((await resume(r.registrationId).expect(409)).body.code).toBe('PAYMENT_IN_PROGRESS');
+      payments = {};
+      await db.update(registrations).set({ status: 'paid' });
+      expect((await resume(r.registrationId).expect(409)).body.code).toBe('ALREADY_REGISTERED');
+      await db.update(registrations).set({ status: 'cancelled' });
+      expect((await resume(r.registrationId).expect(404)).body.code).toBe('RESERVATION_CLOSED');
+      await resume('00000000-0000-4000-8000-000000000000').expect(404);
+      await resume('no-es-un-id').expect(400);
+    });
+
+    it('no retoma si se agotaron los lugares', async () => {
+      const r = await reserve();
+      await expire(r.registrationId);
+      await db.update(events).set({ totalSeats: 1 });
+      await reserve(2);
+      expect((await resume(r.registrationId).expect(409)).body.code).toBe('SOLD_OUT');
+    });
+  });
 });

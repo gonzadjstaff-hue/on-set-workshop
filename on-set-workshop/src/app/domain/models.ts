@@ -97,3 +97,10 @@ export interface RegistrationResult {
   /** Link de pago de Mercado Pago, si el backend lo informa. */
   paymentUrl?: string | null;
 }
+
+export interface RegistrationResumed {
+  amount: number;
+  /** true si ya no rige el precio con el que había reservado. */
+  priceChanged: boolean;
+  paymentUrl: string | null;
+}

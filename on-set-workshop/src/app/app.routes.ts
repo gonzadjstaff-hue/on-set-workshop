@@ -30,6 +30,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/payment-result/payment-result').then((m) => m.PaymentResult),
   },
   {
+    path: 'retomar',
+    title: 'Completá tu pago · ON SET',
+    loadComponent: () => import('./features/resume-payment/resume-payment').then((m) => m.ResumePayment),
+  },
+  {
     path: 'admin',
     title: 'Panel · ON SET',
     loadComponent: () => import('./features/admin/admin').then((m) => m.Admin),

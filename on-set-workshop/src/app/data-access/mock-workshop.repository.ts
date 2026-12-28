@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Availability, BuyerData, Lead, RegistrationResult, WithdrawalRequest } from '../domain/models';
+import { Availability, BuyerData, Lead, RegistrationResult, RegistrationResumed, WithdrawalRequest } from '../domain/models';
 import { WorkshopRepository } from '../domain/workshop.repository';
 
 const wait = (ms = 600) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -21,6 +21,12 @@ export class MockWorkshopRepository extends WorkshopRepository {
     await wait();
     console.info('[mock] inscripción creada', buyer.email);
     return { registrationId: crypto.randomUUID() };
+  }
+
+  async resumeRegistration(id: string): Promise<RegistrationResumed> {
+    await wait();
+    console.info('[mock] pago retomado', id);
+    return { amount: 0, priceChanged: false, paymentUrl: null };
   }
 
   async requestWithdrawal(request: WithdrawalRequest): Promise<{ code: string }> {

@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { RegistrationError, type RegistrationErrorCode } from '../domain/errors';
-import { Availability, BuyerData, Lead, RegistrationResult, WithdrawalRequest } from '../domain/models';
+import { Availability, BuyerData, Lead, RegistrationResult, RegistrationResumed, WithdrawalRequest } from '../domain/models';
 import { WorkshopRepository } from '../domain/workshop.repository';
 
 /** URL base de la API. En producción se sobreescribe con el dominio real del backend. */
@@ -10,7 +10,7 @@ export const API_BASE_URL = new InjectionToken<string>('API_BASE_URL', {
   factory: () => 'https://on-set-workshop.onrender.com/api',
 });
 
-const KNOWN_CODES: RegistrationErrorCode[] = ['SOLD_OUT', 'ALREADY_REGISTERED'];
+const KNOWN_CODES: RegistrationErrorCode[] = ['SOLD_OUT', 'ALREADY_REGISTERED', 'PAYMENT_IN_PROGRESS', 'RESERVATION_CLOSED'];
 
 @Injectable()
 export class HttpWorkshopRepository extends WorkshopRepository {
@@ -48,6 +48,14 @@ export class HttpWorkshopRepository extends WorkshopRepository {
         ),
       );
       return { registrationId: res.registrationId, amount: res.amount, paymentUrl: res.paymentUrl };
+    } catch (error) {
+      throw this.toDomainError(error);
+    }
+  }
+
+  async resumeRegistration(id: string): Promise<RegistrationResumed> {
+    try {
+      return await firstValueFrom(this.http.post<RegistrationResumed>(`${this.base}/registrations/${id}/resume`, {}));
     } catch (error) {
       throw this.toDomainError(error);
     }

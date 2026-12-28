@@ -30,6 +30,8 @@ export interface MailLayoutOptions {
   rows?: MailRow[];
   /** Cierre en cursiva debajo del contenido. */
   note?: string;
+  /** Botón principal, debajo de los párrafos. */
+  action?: { label: string; href: string };
   /** Párrafos finales que admiten enlaces. */
   footer?: MailInline[][];
 }
@@ -55,6 +57,12 @@ export function renderMail(o: MailLayoutOptions): string {
 
   const note = o.note
     ? `<p style="margin:20px 0 0;font-family:${BODY};font-size:14px;line-height:1.6;color:#6B6558;">${esc(o.note)}</p>`
+    : '';
+
+  const action = o.action
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 8px;"><tr><td bgcolor="${RED}" style="background:${RED};border-radius:8px;">
+        <a href="${esc(o.action.href)}" style="display:inline-block;padding:14px 26px;font-family:${BODY};font-size:16px;font-weight:700;color:#FFFFFF;text-decoration:none;">${esc(o.action.label)}</a>
+      </td></tr></table>`
     : '';
 
   const footer = (o.footer ?? [])
@@ -88,6 +96,7 @@ export function renderMail(o: MailLayoutOptions): string {
         <div style="font-family:${BODY};font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:${RED};margin-bottom:10px;">${esc(o.eyebrow)}</div>
         <h1 style="margin:0 0 22px;font-family:${DISPLAY};font-size:28px;line-height:1.15;color:${INK};font-weight:900;">${esc(o.title)}</h1>
         ${paragraphs}
+        ${action}
         ${rows}
         ${note}
         ${footer}

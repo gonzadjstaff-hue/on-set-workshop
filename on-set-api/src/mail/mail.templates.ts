@@ -22,7 +22,8 @@ const SCHEDULE = [
   { label: 'Dom 14/03 · 11:00 a 17:00', value: 'Estudio en Estudio Fan, con coffee break' },
 ];
 
-const TERMS_URL = 'https://on-set-workshop.web.app/terminos';
+const SITE_URL = 'https://on-set-workshop.web.app';
+const TERMS_URL = `${SITE_URL}/terminos`;
 /** El mismo WhatsApp de consultas de la página (workshop.config.ts). */
 const WHATSAPP_URL = 'https://wa.me/5491161462330';
 
@@ -59,6 +60,34 @@ export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
       rows: [...SCHEDULE, { label: 'Pago confirmado', value: pesos(r.price) }],
       note,
       footer: TERMS_NOTICE,
+    }),
+  };
+}
+
+/** A quien completó el formulario pero no llegó a pagar: le ofrece retomarlo o pedir ayuda. */
+export function paymentHelpMail(r: Pick<RegistrationRow, 'id' | 'firstName' | 'email'>): MailMessage {
+  const paragraphs = [
+    `Hola ${clean(r.firstName)},`,
+    'Recibimos tus datos para ON SET, pero todavía no nos figura tu pago. ¿Tuviste algún problema?',
+    'Tus datos ya están guardados: podés retomar el pago desde acá, sin volver a completar el formulario.',
+  ];
+  const resumeUrl = `${SITE_URL}/retomar?reserva=${r.id}`;
+  const helpUrl = `${WHATSAPP_URL}?text=${encodeURIComponent('Hola! Necesito ayuda con el pago del workshop ON SET.')}`;
+  const footer: MailInline[][] = [
+    ['Si necesitás ayuda, ', { label: 'escribinos por WhatsApp', href: helpUrl }, '. Tu lugar se confirma con el pago.'],
+    ['Si ya pagaste, mandanos el comprobante por WhatsApp y lo revisamos.'],
+  ];
+  return {
+    to: r.email,
+    subject: '¿Necesitás ayuda con tu pago? · ON SET',
+    text: [...paragraphs, resumeUrl, '', ...footer.map(inlineText), '', 'ON SET · by Antonella Garcez'].join('\n'),
+    html: renderMail({
+      preheader: 'Todavía no nos figura tu pago. Te ayudamos a completarlo.',
+      eyebrow: 'Tu inscripción',
+      title: '¿Te ayudamos con el pago?',
+      paragraphs,
+      action: { label: 'Completar mi pago', href: resumeUrl },
+      footer,
     }),
   };
 }

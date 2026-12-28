@@ -29,7 +29,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Cada cuánto se le pregunta a Mercado Pago por las reservas sin confirmar. */
 const RECONCILE_EVERY_MS = 30_000;
-/** Reservas más viejas que esto ya no se consultan. */
+/** Pasado este tiempo desde que venció la reserva, ya no se consulta. */
 const RECONCILE_WINDOW_MS = 48 * 3_600_000;
 
 @Injectable()
@@ -72,18 +72,12 @@ export class MercadoPagoService implements OnApplicationBootstrap, OnApplication
           and(
             eq(registrations.status, 'pending_payment'),
             eq(registrations.method, 'mercadopago'),
-            gt(registrations.createdAt, new Date(Date.now() - RECONCILE_WINDOW_MS)),
+            gt(registrations.holdExpiresAt, new Date(Date.now() - RECONCILE_WINDOW_MS)),
           ),
         );
       for (const { id } of pending) {
         try {
-          const res = await fetch(`${API}/v1/payments/search?external_reference=${id}`, {
-            headers: { Authorization: `Bearer ${this.token}` },
-            signal: AbortSignal.timeout(10_000),
-          });
-          if (!res.ok) throw new Error(`Mercado Pago respondió ${res.status}`);
-          const { results = [] } = (await res.json()) as { results?: MpPayment[] };
-          for (const p of results) {
+          for (const p of await this.searchPayments(id)) {
             const paymentId = String(p.id);
             if (p.status !== 'approved' || this.handled.has(paymentId)) continue;
             const outcome = await this.settle(paymentId);
@@ -97,6 +91,21 @@ export class MercadoPagoService implements OnApplicationBootstrap, OnApplication
     } finally {
       this.reconciling = false;
     }
+  }
+
+  private async searchPayments(registrationId: string): Promise<MpPayment[]> {
+    const res = await fetch(`${API}/v1/payments/search?external_reference=${registrationId}`, {
+      headers: { Authorization: `Bearer ${this.token}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Mercado Pago respondió ${res.status}`);
+    const { results = [] } = (await res.json()) as { results?: MpPayment[] };
+    return results;
+  }
+
+  /** true si hay algún pago que no fue rechazado ni cancelado (aprobado, en proceso, devuelto…). */
+  async hasLivePayment(registrationId: string): Promise<boolean> {
+    return (await this.searchPayments(registrationId)).some((p) => !['rejected', 'cancelled'].includes(p.status));
   }
 
   /** true si hay Access Token: los pagos se crean por API y se confirman solos. */

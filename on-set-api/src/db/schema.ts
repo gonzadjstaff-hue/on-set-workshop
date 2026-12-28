@@ -97,6 +97,8 @@ export const registrations = pgTable(
     receiptKey: text(),
     receiptSubmittedAt: timestamp({ withTimezone: true }),
     paidAt: timestamp({ withTimezone: true }),
+    /** Cuándo se le ofreció ayuda por no haber completado el pago (una sola vez por persona). */
+    paymentReminderSentAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [index().on(t.eventId, t.status), index().on(t.eventId, t.email)],
