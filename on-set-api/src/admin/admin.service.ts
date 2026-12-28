@@ -4,7 +4,6 @@ import { and, count, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../db/database.js';
 import { events, registrations } from '../db/schema.js';
 import { MailService } from '../mail/mail.service.js';
-import { paymentConfirmedMail } from '../mail/mail.templates.js';
 
 type Status = (typeof registrations.$inferSelect)['status'];
 
@@ -56,7 +55,7 @@ export class AdminService {
       .from(registrations)
       .where(and(eq(registrations.eventId, row.eventId), eq(registrations.status, 'paid')));
     // El mail no demora la respuesta ni la rompe.
-    void this.mail.send(paymentConfirmedMail(row, event?.name ?? 'ON SET')).catch(() => undefined);
+    void this.mail.paymentConfirmed(row, event?.name ?? 'ON SET').catch(() => undefined);
     return { status: row.status, overbooked: (paid?.n ?? 0) > (event?.totalSeats ?? Infinity) };
   }
 

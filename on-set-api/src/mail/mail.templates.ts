@@ -1,5 +1,6 @@
 import type { RegistrationRow } from '../db/schema.js';
 import { renderMail, type MailInline } from './mail.layout.js';
+import { TERMS_TEXT } from './terms.js';
 
 export interface MailMessage {
   to: string;
@@ -58,6 +59,46 @@ export function paymentConfirmedMail(r: Buyer, eventName: string): MailMessage {
       rows: [...SCHEDULE, { label: 'Pago confirmado', value: pesos(r.price) }],
       note,
       footer: TERMS_NOTICE,
+    }),
+  };
+}
+
+const dateTime = (d: Date) =>
+  `${d.toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'short', timeStyle: 'medium', hour12: false })} (hora argentina)`;
+
+type Acceptance = Buyer & Pick<RegistrationRow, 'id' | 'phone' | 'acceptedTermsAt' | 'acceptMarketing' | 'paidAt' | 'mpPaymentId'>;
+
+/** A la organización: constancia de lo que aceptó quien ya pagó. */
+export function acceptanceRecordMail(r: Acceptance, to: string): MailMessage {
+  const fullName = clean(`${r.firstName} ${r.lastName}`);
+  const paragraphs = [
+    `${fullName} completó el pago. Al inscribirse tildó esta casilla:`,
+    '“Acepto los términos y condiciones, incluyendo la autorización de uso de mi imagen con fines comerciales y publicitarios.”',
+  ];
+  const rows = [
+    { label: 'Nombre', value: fullName },
+    { label: 'Mail', value: clean(r.email) },
+    { label: 'Teléfono', value: clean(r.phone) },
+    { label: 'Aceptó los términos', value: dateTime(r.acceptedTermsAt) },
+    { label: 'Recibir novedades', value: r.acceptMarketing ? 'Sí, aceptó' : 'No aceptó' },
+    { label: 'Importe', value: pesos(r.price) },
+    ...(r.paidAt ? [{ label: 'Pago confirmado', value: dateTime(r.paidAt) }] : []),
+    { label: 'Pago de Mercado Pago', value: r.mpPaymentId ?? 'Confirmado a mano en el panel' },
+    { label: 'Reserva', value: r.id },
+  ];
+  const note = 'Guardá este mail como constancia. Abajo está el texto de los términos y condiciones.';
+  return {
+    to,
+    subject: `Constancia de aceptación: ${fullName}`,
+    text: [...paragraphs, '', ...rows.map((x) => `${x.label}: ${x.value}`), '', note, '', ...TERMS_TEXT].join('\n'),
+    html: renderMail({
+      preheader: `${fullName} pagó y aceptó los términos y condiciones.`,
+      eyebrow: 'Aviso interno',
+      title: 'Constancia de aceptación',
+      paragraphs,
+      rows,
+      note,
+      footer: TERMS_TEXT.map((x) => [x]),
     }),
   };
 }

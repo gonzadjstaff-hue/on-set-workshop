@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { Env } from '../config/env.js';
-import type { MailMessage } from './mail.templates.js';
+import type { RegistrationRow } from '../db/schema.js';
+import { acceptanceRecordMail, paymentConfirmedMail, type MailMessage } from './mail.templates.js';
 
 /**
  * Envía mails por la API transaccional de Brevo. Sin BREVO_API_KEY solo registra el mensaje en el log.
@@ -13,6 +14,15 @@ export class MailService {
   private readonly logger = new Logger(MailService.name);
 
   constructor(private readonly config: ConfigService<Env, true>) {}
+
+  /** Pago confirmado: avisa al comprador y le deja a la organización la constancia de lo que aceptó. */
+  async paymentConfirmed(r: RegistrationRow, eventName: string): Promise<void> {
+    const admin = this.config.get('ADMIN_NOTIFY_EMAIL', { infer: true });
+    await Promise.all([
+      this.send(paymentConfirmedMail(r, eventName)),
+      ...(admin ? [this.send(acceptanceRecordMail(r, admin))] : []),
+    ]);
+  }
 
   async send(message: MailMessage): Promise<boolean> {
     const apiKey = this.config.get('BREVO_API_KEY', { infer: true });

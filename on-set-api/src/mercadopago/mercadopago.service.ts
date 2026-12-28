@@ -6,7 +6,7 @@ import type { Env } from '../config/env.js';
 import type { Database } from '../db/database.js';
 import { events, registrations, type RegistrationRow } from '../db/schema.js';
 import { MailService } from '../mail/mail.service.js';
-import { adminNoticeMail, paymentConfirmedMail } from '../mail/mail.templates.js';
+import { adminNoticeMail } from '../mail/mail.templates.js';
 
 const API = 'https://api.mercadopago.com';
 
@@ -231,7 +231,7 @@ export class MercadoPagoService implements OnApplicationBootstrap, OnApplication
     }
 
     const [event] = await this.db.select().from(events).where(eq(events.id, row.eventId));
-    void this.mail.send(paymentConfirmedMail(row, event?.name ?? 'ON SET')).catch(() => undefined);
+    void this.mail.paymentConfirmed(row, event?.name ?? 'ON SET').catch(() => undefined);
 
     const [paid] = await this.db
       .select({ n: count() })
