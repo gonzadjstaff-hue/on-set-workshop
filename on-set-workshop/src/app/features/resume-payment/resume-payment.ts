@@ -20,14 +20,13 @@ import { formatARS } from '../../shared/format';
           <a class="btn" [href]="p.paymentUrl">Pagar {{ fmt(p.amount) }}</a>
         } @else if (!id) {
           <p class="lead">Este enlace no es válido. Podés inscribirte de nuevo desde la página principal.</p>
+        } @else if (error(); as e) {
+          <p class="lead" role="alert">{{ e }}</p>
+          @if (canRetry()) {
+            <button type="button" class="btn" (click)="resume(id)">Probar de nuevo</button>
+          }
         } @else {
-          <p class="lead">Tus datos ya están guardados. Al continuar te reservamos el lugar por un tiempo limitado y te llevamos a Mercado Pago.</p>
-          <button type="button" class="btn" [disabled]="busy()" (click)="resume(id)">
-            {{ busy() ? 'Preparando tu pago…' : 'Continuar al pago' }}
-          </button>
-        }
-        @if (error(); as e) {
-          <p class="err" role="alert">{{ e }}</p>
+          <p class="lead" role="status">Te estamos llevando a Mercado Pago. Puede demorar unos segundos…</p>
         }
         <a class="btn btn--ghost" routerLink="/">Volver al inicio</a>
       </div>
@@ -37,7 +36,6 @@ import { formatARS } from '../../shared/format';
     .pay { display: grid; gap: 1.25rem; justify-items: start; max-width: 40rem; }
     .pay h1 { margin: 1rem 0 0; }
     .pay p { margin: 0; }
-    .err { color: #b50909; font-weight: 600; }
   `,
 })
 export class ResumePayment {
@@ -46,13 +44,16 @@ export class ResumePayment {
 
   protected readonly fmt = formatARS;
   protected readonly id = this.readId();
-  protected readonly busy = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly canRetry = signal(false);
   protected readonly newPrice = signal<{ amount: number; paymentUrl: string } | null>(null);
+
+  constructor() {
+    if (this.id) void this.resume(this.id);
+  }
 
   protected async resume(id: string): Promise<void> {
     this.error.set(null);
-    this.busy.set(true);
     try {
       const { amount, priceChanged, paymentUrl } = await this.repository.resumeRegistration(id);
       if (!paymentUrl) throw new RegistrationError('UNKNOWN');
@@ -60,10 +61,12 @@ export class ResumePayment {
         this.newPrice.set({ amount, paymentUrl });
         return;
       }
-      this.document.location.assign(paymentUrl);
+      // Reemplaza esta página en el historial: al volver atrás no se dispara el pago otra vez.
+      this.document.location.replace(paymentUrl);
     } catch (e) {
-      this.error.set(REGISTRATION_ERROR_MESSAGES[e instanceof RegistrationError ? e.code : 'UNKNOWN']);
-      this.busy.set(false);
+      const code = e instanceof RegistrationError ? e.code : 'UNKNOWN';
+      this.canRetry.set(code === 'UNKNOWN' || code === 'TOO_MANY_REQUESTS');
+      this.error.set(REGISTRATION_ERROR_MESSAGES[code]);
     }
   }
 
